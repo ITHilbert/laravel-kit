@@ -3,6 +3,7 @@ Risiko: normal
 Art: Feature — Dashboard-Task #2959 (Projekt laravel-kit, angelegt von Joerg 2026-12-06): TreeView und Ordner-Ansicht wie im Windows Explorer, als Vue-3-Komponenten im Kern `vue3/`.
 Status: selbst freigegeben (automode 2026-12-06, Joerg nicht erreichbar; Annahmen unten unter „Annahmen“).
 Rückbau: entfällt (neue Komponenten, nichts Bestehendes ändert sich)
+Erweiterung 1.16.0: Dashboard-Task #2980 (Mobil, Ordner auf oberster Ebene, Lösch-Dialog, Anzahl der Dokumente) — AK18–AK25, Annahmen 7–12; alle Neuerungen als Option mit Standard aus, bis auf Menü-Knopf und Langdruck (nur auf Touch-Geräten sichtbar bzw. wirksam).
 
 ## Ziel
 Der Vue-3-Kern bekommt drei Komponenten für Datei- und Ordnerbäume: `kit-tree-view` (Baum), `kit-ordner-ansicht` (Inhalt eines Ordners, auch mit Bildvorschau) und `kit-explorer` (beide nebeneinander wie im Windows Explorer). Bedienung wie im Explorer: Kontextmenü (erweiterbar), F2, Entf, Strg+X/C/V, Drag & Drop (mit Strg oder Umschalt = kopieren).
@@ -22,6 +23,7 @@ Die Komponenten zeigen nur an und melden Aktionen. Sie ändern keine Dateien und
     bild?: string         // URL einer Vorschau; gesetzt = Bild wird angezeigt
     geaendert?: string    // Anzeigetext, z. B. "09.08.2019 12:29"
     art?: string          // Anzeigetext, z. B. "PDF-Dokument"
+    anzahl?: number       // (1.16.0) Anzahl der Dokumente eines Ordners für mitAnzahl; fehlt = Dateien direkt im Ordner
   }
   ```
 - **Ereignis `aktion`** (alle drei Komponenten), Nutzlast:
@@ -33,10 +35,13 @@ Die Komponenten zeigen nur an und melden Aktionen. Sie ändern keine Dateien und
     name?: string                    // neuer Name bei umbenennen
   }
   ```
+  (1.16.0) Für die oberste Ebene (`mitWurzel`) stehen `knoten` bzw. `ziel` für die **Wurzel**: ein gedachter Ordner `{ id: '', name: '', typ: 'ordner', kinder: <alle Wurzeln> }`, exportiert als Hilfe `istWurzel(k)` (true bei `id === ''`) und Konstante `KIT_EXPLORER_WURZEL_ID = ''` aus `vue3/index.ts`.
   Die Komponenten ändern die übergebenen Daten nie selbst.
 - **Props `kit-tree-view`:** `knoten: KitExplorerKnoten[]` (Wurzeln), `mitDateien?: boolean` (Standard `false`: nur Ordner), `menue?: KitMenueEintrag[]`, `standardMenue?: string[]` (Auswahl und Reihenfolge der Standardeinträge; Standard: alle), `v-model:auswahl` (id des ausgewählten Eintrags), `v-model:offen` (ids der aufgeklappten Ordner).
 - **Props `kit-ordner-ansicht`:** `ordner: KitExplorerKnoten` (dessen `kinder` werden gezeigt), `ansicht?: 'liste' | 'kacheln'` (Standard `liste`), `menue`, `standardMenue`, `v-model:auswahl`.
 - **Props `kit-explorer`:** `knoten`, `mitDateien` (für den Baum, Standard `false`), `ansicht`, `menue`, `standardMenue`, `v-model:ordner` (id des geöffneten Ordners).
+- **(1.16.0) Neue Props aller drei Komponenten** (der Explorer reicht sie an beide Teile durch): `mitWurzel?: boolean` (Standard `false`; im Ordner-Ansicht ohne Wirkung), `loeschenBestaetigen?: boolean` (Standard `false`), `mitAnzahl?: boolean` (Standard `false`).
+- **(1.16.0) Neue Klassen:** `kit-explorer__menue-knopf` (Knopf „⋮“ je Eintrag), `kit-tree-view__wurzel` (freie Fläche des Baums), `kit-tree-view__anzahl`, `kit-ordner-ansicht__anzahl`, `kit-explorer-loeschen` (Inhalt des Lösch-Dialogs, an `kit-dialog`), `kit-explorer-loeschen__text`, `kit-explorer-loeschen__abbrechen`, `kit-explorer-loeschen__loeschen`.
 - **Menüeintrag:** `interface KitMenueEintrag { id: string; text: string; fuer?: 'ordner' | 'datei' | 'alle' }` (Standard `alle`). Eigene Einträge stehen nach den Standardeinträgen; ein Klick sendet `aktion` mit `aktion: id`.
 - **Standardeinträge (ids, Text):** `neuer-ordner` „Neuer Ordner“ (nur Ordner), `umbenennen` „Umbenennen“, `ausschneiden` „Ausschneiden“, `kopieren` „Kopieren“, `einfuegen` „Einfügen“ (nur Ordner; gesperrt bei leerer Ablage), `loeschen` „Löschen“, `senden` „Senden“.
 - **Sortierung:** Ordner vor Dateien, innerhalb nach Name (`localeCompare` mit `de`, Ziffern numerisch).
@@ -62,6 +67,14 @@ Die Komponenten zeigen nur an und melden Aktionen. Sie ändern keine Dateien und
 - **AK15** Gegeben alle Dateien unter `vue3/components/explorer/`, Wenn der Klassen-Test des Kerns (AK10 von `vue3-kern-grundlage`) läuft, Dann bestehen sie ihn; beide Theme-Dateien haben Regeln für die Hauptklassen und Teile aus dem Vertrag und die Zustände `is-active`, `is-open`, `is-cut`, `is-drop`; beide Themes übersetzen weiter fehlerfrei, und `npm run typecheck` endet ohne Fehler.
 - **AK16** Gegeben README und CHANGELOG des Kits, Wenn gelesen wird, Dann beschreibt die README im Abschnitt „Vue 3“ die drei Komponenten, das Datenformat, das Ereignis `aktion` mit allen Werten, die Tastenkürzel, das Menü mit `menue` und `standardMenue` und den Hinweis, dass die Anwendung jede Aktion selbst ausführt und dabei Rechte prüft und Löschen bestätigen lässt; der CHANGELOG hat einen Eintrag 1.15.0 mit #2959.
 - **AK17** Gegeben der Host `packages_dev`, Wenn die Seite `/ui-kit-vue3` geöffnet wird, Dann zeigt sie einen `kit-explorer` mit Beispieldaten (Ordner, Dateien, ein Bild als Data-URL oder lokales Bild, keine externe Quelle) ohne Konsolenfehler, und jede Aktion wird auf der Seite als Text angezeigt.
+- **AK18** (Mobil, Menü-Knopf) Gegeben ein Eintrag in `kit-tree-view` oder `kit-ordner-ansicht`, Wenn er rendert, Dann enthält er einen `button.kit-explorer__menue-knopf` mit `aria-label="Aktionen für <Name>"`, `aria-haspopup="menu"` und `tabindex="-1"`; ein Klick darauf wählt den Eintrag aus und öffnet dasselbe Menü wie ein Rechtsklick (AK5), ohne dass der Ordner auf- oder zuklappt oder `oeffnen` gesendet wird. Beide Themes blenden den Knopf nur bei `@media (hover: none)` ein und vergrößern dort die Einträge auf mindestens 44px Höhe.
+- **AK19** (Mobil, Langdruck) Gegeben ein Eintrag, Wenn er per Touch (`pointerType: 'touch'`) 500 ms gedrückt gehalten wird, ohne den Finger mehr als 10px zu bewegen, Dann ist er ausgewählt und das Menü ist offen; wird früher losgelassen oder weiter bewegt, öffnet sich kein Menü. Ein Langdruck auf die freie Fläche wirkt wie ein Rechtsklick dort (AK12, AK21). Ein danach eintreffendes `contextmenu` (Android) öffnet kein zweites Menü.
+- **AK20** (Mobil, Tippen und Aufbau) Gegeben `kit-ordner-ansicht`, Wenn ein Eintrag per Touch angetippt wird (`pointerType: 'touch'`, kein Langdruck), Dann sendet sie `{ aktion: 'oeffnen', knoten }` wie beim Doppelklick (im Explorer öffnet ein Ordner sich also mit einem Tippen); per Maus bleibt es bei Auswahl mit einfachem Klick. Beide Themes stellen `kit-explorer` bei schmalem Bildschirm (`max-width: 640px`) untereinander dar (Baum oben, Inhalt darunter).
+- **AK21** (Oberste Ebene) Gegeben `<kit-tree-view mit-wurzel>`, Wenn auf die freie Fläche `.kit-tree-view__wurzel` unter den Einträgen rechts geklickt wird, Dann öffnet sich das Menü mit „Neuer Ordner“ und „Einfügen“; „Neuer Ordner“ sendet `{ aktion: 'neuer-ordner', knoten: <Wurzel> }` (`istWurzel(knoten)` ist true, `knoten.kinder` sind die Wurzeln). Ohne `mitWurzel` gibt es die Fläche und das Menü dort nicht (Verhalten wie 1.15).
+- **AK22** (Oberste Ebene, Ablage und Ziehen) Gegeben `mitWurzel` und Eintrag X unterhalb eines Ordners mit Strg+X in der Ablage, Wenn auf der freien Fläche „Einfügen“ gewählt wird, Dann sendet der Baum `{ aktion: 'verschieben', knoten: X, ziel: <Wurzel> }`; ebenso beim Ziehen von X auf die freie Fläche (die Fläche trägt dabei `is-drop`). Liegt X schon auf oberster Ebene, wird nichts gesendet. Im `kit-explorer` mit `mitWurzel` gilt das auch für Einträge, die aus der Ordner-Ansicht gezogen werden.
+- **AK23** (Lösch-Dialog) Gegeben `loeschenBestaetigen` und ein ausgewählter Eintrag „a.pdf“, Wenn Entf gedrückt oder im Menü „Löschen“ gewählt wird, Dann wird zunächst nichts gesendet, sondern ein Dialog (`kit-dialog`, Inhalt `.kit-explorer-loeschen`, `role="dialog"`) zeigt „„a.pdf“ wirklich löschen?“ (bei einem Ordner „Ordner „<Name>“ mit allem Inhalt wirklich löschen?“), der Fokus liegt auf „Abbrechen“; „Löschen“ sendet `{ aktion: 'loeschen', knoten }` genau einmal und schließt den Dialog, „Abbrechen“ oder Escape schließen ihn ohne Ereignis. Ohne `loeschenBestaetigen` sendet die Komponente sofort wie in AK7 (Verhalten wie 1.15). Im `kit-explorer` gibt es den Dialog auch nur einmal je Löschvorgang.
+- **AK24** (Anzahl) Gegeben `mitAnzahl` und Ordner „2019“ mit Kindern Unterordner „Alt“ (mit 2 Dateien) und Dateien „b.pdf“, „foto.jpg“, Wenn Baum und Ordner-Ansicht rendern, Dann zeigt der Eintrag „2019“ im Baum `.kit-tree-view__anzahl` mit „2“ und „Alt“ mit „2“; in der Ordner-Ansicht zeigt der Ordner „Alt“ `.kit-ordner-ansicht__anzahl` mit „2“, Dateien zeigen keine Anzahl. Hat ein Ordner `anzahl: 17`, steht dort „17“. Die Zahl hat `aria-label` „<n> Dokumente“ (bei 1: „1 Dokument“). Ohne `mitAnzahl` gibt es keine Anzahl.
+- **AK25** (Kern, Doku, Demo) Gegeben die Erweiterung, Wenn Klassen-Test, Theme-Build und `npm run typecheck` laufen, Dann bestehen sie, und beide Themes haben Regeln für die neuen Klassen; die README beschreibt `mitWurzel`, `loeschenBestaetigen`, `mitAnzahl`, `anzahl`, die Wurzel (`istWurzel`) und die Bedienung per Touch; der CHANGELOG hat 1.16.0 mit #2980; die Host-Seite `/ui-kit-vue3` zeigt den Explorer mit allen drei Optionen an ohne Konsolenfehler.
 
 ## Randfälle
 1. Leerer Baum (`knoten = []`): kein Fehler, kein Eintrag.
@@ -70,6 +83,9 @@ Die Komponenten zeigen nur an und melden Aktionen. Sie ändern keine Dateien und
 4. Tastenkürzel wirken nur, wenn der Fokus in der Komponente liegt (nicht global auf der Seite) und nicht im Eingabefeld beim Umbenennen.
 5. Escape schließt ein offenes Menü; ein Klick außerhalb ebenso.
 6. macOS: Cmd zählt wie Strg (`metaKey`).
+7. (1.16.0) Der Lösch-Dialog ist offen und `knoten` ändert sich so, dass der Eintrag fehlt → Dialog schließt ohne Ereignis.
+8. (1.16.0) `mitWurzel` und leerer Baum: die freie Fläche ist da, „Neuer Ordner“ geht, „Einfügen“ ist bei leerer Ablage gesperrt.
+9. (1.16.0) `anzahl: 0` zeigt „0“; ein negativer oder nicht ganzzahliger Wert wird nicht angezeigt.
 
 ## Annahmen (selbst entschieden, automode 2026-12-06)
 1. **Vue 3 statt Blade:** Der Task lässt die Wahl; Explorer-Bedienung (Tastatur, Ziehen, Menü) braucht Zustand im Browser, der Kern `vue3/` ist der vorgesehene Ort (Entscheidung 0013 im Host). Zurück: Komponenten entfernen.
@@ -78,9 +94,16 @@ Die Komponenten zeigen nur an und melden Aktionen. Sie ändern keine Dateien und
 4. **Strg oder Umschalt beim Ablegen = Kopieren**, wie im Task beschrieben (im Windows Explorer kopiert nur Strg).
 5. **Löschen ohne eigene Rückfrage:** Die Komponente sendet `loeschen`; die Bestätigung macht die Anwendung (z. B. `kit-dialog`).
 6. **Einfachauswahl:** Ein Eintrag zur Zeit (siehe Nicht-Ziele).
+7. **(#2980) Option statt neuer Standard:** `dokumente` und `gallerie` nutzen den Explorer schon (`dokumente` fragt beim Löschen per `window.confirm`). Ein eingebauter Dialog als Standard gäbe dort zwei Rückfragen, eine Wurzel-Aktion würde dort mit `id ''` ankommen. Darum `loeschenBestaetigen` und `mitWurzel` als Option mit Standard aus; Umstellung in den Apps als Folge-Task. Zurück: Props entfernen.
+8. **(#2980) „Richtiger Dialog“** = `kit-dialog` des Kerns (modal, Fokusfalle, Escape) statt `window.confirm`/`alert`; Texte fest auf Deutsch wie die übrigen Menütexte.
+9. **(#2980) „Anzahl der Dokumente“** = Dateien direkt im Ordner (ohne Unterordner); braucht die App etwas anderes (z. B. mit Unterordnern oder vom Server gezählt), setzt sie `anzahl` am Knoten.
+10. **(#2980) Mobil** = Menü per Knopf „⋮“ und Langdruck, Tippen öffnet in der Ordner-Ansicht, größere Einträge, Explorer untereinander. Ziehen per Touch nicht (HTML5-Ziehen fehlt auf iOS); Verschieben geht per Ausschneiden/Einfügen über das Menü.
+11. **(#2980) Menü-Knopf immer im DOM**, sichtbar nur auf Geräten ohne Hover; ändert die Darstellung am Desktop darum nicht.
+12. **(#2980) Wurzel als gedachter Ordner mit `id ''`** statt `knoten: null`: Der Typ `KitExplorerAktion` bleibt unverändert (kein Bruch für TypeScript-Nutzer).
 
 ## Nicht-Ziele
-- Serverseite (Controller, Storage, Upload, Rechte), Bestätigungsdialoge.
+- Serverseite (Controller, Storage, Upload, Rechte); Bestätigung außer beim Löschen (1.16.0, `loeschenBestaetigen`).
+- (1.16.0) Ziehen per Touch, Wischgesten, eigene Mobil-Ansicht mit Umschalten zwischen Baum und Inhalt.
 - Mehrfachauswahl (Strg-/Umschalt-Klick, Rahmen ziehen), Ablegen von Dateien vom Desktop (Upload).
 - Adressleiste, Zurück/Vor, Suche, Sortieren per Spaltenkopf, Detailbereich, Spaltenbreiten.
 - Nachladen von Kindern beim Aufklappen (lazy); der Baum kommt vollständig per Prop.
