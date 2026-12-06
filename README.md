@@ -460,6 +460,64 @@ Besonderheiten: `kit-input-password` zeigt das Passwort über `__toggle` (`aria-
 | `kit-input-group` | `input-group` |
 | `kit-input-group-text` | `input-group-text` |
 
+### Explorer: Baum und Ordner-Ansicht
+
+Drei Komponenten für Datei- und Ordnerbäume, bedient wie der Windows Explorer:
+
+| Tag | Props | Ereignisse |
+|---|---|---|
+| `kit-tree-view` | `knoten` (Wurzeln), `mitDateien` (Standard `false`: nur Ordner), `menue`, `standardMenue`, `v-model:auswahl` (id), `v-model:offen` (ids der aufgeklappten Ordner) | `aktion`, `update:auswahl`, `update:offen` |
+| `kit-ordner-ansicht` | `ordner` (dessen `kinder` werden gezeigt), `ansicht` (`liste` mit Spalten Name, Geändert, Typ oder `kacheln` mit großen Vorschaubildern; Standard `liste`), `menue`, `standardMenue`, `v-model:auswahl` | `aktion`, `update:auswahl` |
+| `kit-explorer` | `knoten`, `mitDateien` (für den Baum), `ansicht`, `menue`, `standardMenue`, `v-model:ordner` (id des geöffneten Ordners) | `aktion`, `update:ordner` |
+
+Datenformat (`KitExplorerKnoten`, Typ aus `vue3/index.ts`):
+
+```ts
+interface KitExplorerKnoten {
+  id: string            // eindeutig im ganzen Baum
+  name: string
+  typ: 'ordner' | 'datei'
+  kinder?: KitExplorerKnoten[]   // nur bei Ordnern
+  bild?: string         // URL einer Vorschau (img mit loading="lazy")
+  geaendert?: string    // Anzeigetext, z. B. "09.08.2019 12:29"
+  art?: string          // Anzeigetext, z. B. "PDF-Dokument"
+}
+```
+
+Sortierung: Ordner vor Dateien, innerhalb nach Name (deutsch, Ziffern numerisch).
+
+**Ereignis `aktion`** (`KitExplorerAktion`: `{ aktion, knoten, ziel?, name? }`):
+
+| `aktion` | Auslöser | Nutzlast |
+|---|---|---|
+| `neuer-ordner` | Menü „Neuer Ordner“ | `knoten` = Ordner, in dem angelegt wird |
+| `umbenennen` | F2 oder Menü „Umbenennen“, dann Enter (Escape, leerer oder gleicher Name: nichts) | `knoten`, `name` |
+| `loeschen` | Entf oder Menü „Löschen“ | `knoten` |
+| `verschieben` | Strg+X bzw. „Ausschneiden“, dann Strg+V bzw. „Einfügen“; Ziehen auf einen Ordner | `knoten`, `ziel` |
+| `kopieren` | Strg+C bzw. „Kopieren“, dann Strg+V bzw. „Einfügen“; Ziehen mit Strg oder Umschalt | `knoten`, `ziel` |
+| `senden` | Menü „Senden“ | `knoten` |
+| `oeffnen` | Doppelklick oder Enter in der Ordner-Ansicht | `knoten` |
+| id eines eigenen Eintrags | Klick auf den Eintrag aus `menue` | `knoten` |
+
+Tastenkürzel (nur bei Fokus in der Komponente, nicht im Eingabefeld beim Umbenennen; Cmd zählt wie Strg): F2 Umbenennen, Entf Löschen, Strg+X Ausschneiden (Eintrag trägt `is-cut`), Strg+C Kopieren, Strg+V Einfügen in den ausgewählten Ordner (in der Ordner-Ansicht bei einer Datei oder ohne Auswahl in den angezeigten Ordner), Pfeiltasten, Pos1/Ende; im Baum Pfeil rechts/links auf- und zuklappen. Einfügen in den Eintrag selbst oder einen Ordner darunter sendet nichts, ebenso Ablegen beim Ziehen. Nach dem Verschieben ist die Ablage leer, nach dem Kopieren bleibt sie gefüllt. Im `kit-explorer` teilen sich Baum und Ordner-Ansicht Ablage und Ziehen; ein Ordner wird dort geöffnet statt `oeffnen` zu senden.
+
+Kontextmenü (Rechtsklick; `.kit-explorer-menue` mit `role="menu"`): Standardeinträge `neuer-ordner`, `umbenennen`, `ausschneiden`, `kopieren`, `einfuegen` (gesperrt bei leerer Ablage), `loeschen`, `senden`; bei Dateien ohne „Neuer Ordner“ und „Einfügen“. `standardMenue` wählt die Standardeinträge und ihre Reihenfolge aus (Standard: alle); `menue` hängt eigene Einträge an (`KitMenueEintrag`: `{ id, text, fuer?: 'ordner' | 'datei' | 'alle' }`):
+
+```vue
+<kit-explorer
+  v-model:ordner="ordner"
+  :knoten="baum"
+  ansicht="kacheln"
+  :standard-menue="['umbenennen', 'loeschen']"
+  :menue="[{ id: 'teilen', text: 'Teilen', fuer: 'datei' }]"
+  @aktion="ausfuehren"
+/>
+```
+
+**Die Komponenten ändern keine Daten und rufen keinen Server auf.** Die Anwendung führt jede Aktion selbst aus, prüft dabei die Rechte (Policy) und lässt das Löschen bestätigen (z. B. mit `kit-dialog`); danach gibt sie den neuen Baum per Prop zurück. Auswahl und aufgeklappte Ordner bleiben erhalten, soweit ihre ids noch existieren.
+
+Klassen: `kit-tree-view` (`__eintrag` mit `role="treeitem"`, `__pfeil`, `__symbol`, `__name`), `kit-ordner-ansicht` (`--kacheln`, `__kopf`, `__spalte`, `__liste`, `__eintrag`, `__symbol`, `__bild`, `__name`, `__geaendert`, `__art`, `__leer`), `kit-explorer` (`__baum`, `__inhalt`, `__umbenennen`), `kit-explorer-menue` (`__eintrag`). Zustände: `is-active` (ausgewählt), `is-open` (aufgeklappt), `is-cut` (ausgeschnitten), `is-drop` (Ziel beim Ziehen), `disabled` (gesperrter Menüeintrag). Symbole sind inline-SVG.
+
 ### Hinweise
 
 - `<kit-dialog-trigger>` steht als direktes Kind in `<kit-dialog>`; in einer eigenen Wrapper-Komponente wird er nicht erkannt.
