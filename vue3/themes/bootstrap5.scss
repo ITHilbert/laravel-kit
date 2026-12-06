@@ -1000,10 +1000,11 @@
   user-select: none;
   outline: 0;
 
+  // Spalten: Symbol, Name, Anzahl (mitAnzahl), Geändert, Typ, Menü-Knopf (nur Touch)
   &__kopf,
   &__eintrag {
     display: grid;
-    grid-template-columns: 1.25rem minmax(0, 1fr) 9rem 9rem;
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto 9rem 9rem auto;
     align-items: center;
     column-gap: 0.5rem;
     padding: 0.125rem 0.5rem;
@@ -1018,7 +1019,15 @@
   }
 
   &__spalte:first-child {
-    grid-column: span 2;
+    grid-column: 1 / span 2;
+  }
+
+  &__spalte:nth-child(2) {
+    grid-column: 4;
+  }
+
+  &__spalte:nth-child(3) {
+    grid-column: 5;
   }
 
   &__eintrag {
@@ -1061,6 +1070,27 @@
   }
 
   &__name,
+  &__eintrag > .kit-explorer__umbenennen {
+    grid-column: 2;
+  }
+
+  &__anzahl {
+    grid-column: 3;
+  }
+
+  &__geaendert {
+    grid-column: 4;
+  }
+
+  &__art {
+    grid-column: 5;
+  }
+
+  &__eintrag > .kit-explorer__menue-knopf {
+    grid-column: 6;
+  }
+
+  &__name,
   &__geaendert,
   &__art {
     overflow: hidden;
@@ -1089,6 +1119,7 @@
     }
 
     .kit-ordner-ansicht__eintrag {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -1117,5 +1148,133 @@
     .kit-ordner-ansicht__art {
       display: none;
     }
+
+    .kit-ordner-ansicht__eintrag > .kit-explorer__menue-knopf {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
+  }
+}
+
+// Explorer 1.16.0: Anzahl der Dokumente, oberste Ebene, Menü-Knopf, Lösch-Dialog
+.kit-tree-view__anzahl,
+.kit-ordner-ansicht__anzahl {
+  padding: 0 0.375rem;
+  font-size: $font-size-sm * 0.9;
+  font-variant-numeric: tabular-nums;
+  color: var(--ith-text-muted);
+  background-color: var(--ith-surface);
+  border-radius: 1rem;
+}
+
+.kit-tree-view__anzahl {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.kit-tree-view__wurzel {
+  min-height: 2.5rem;
+  border: $border-width dashed transparent;
+
+  &.is-drop {
+    background-color: var(--ith-ice);
+    border-color: var(--ith-blue);
+  }
+}
+
+// Menü-Knopf „⋮“: nur auf Geräten ohne Hover (Touch) sichtbar, siehe unten
+.kit-explorer__menue-knopf {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--ith-text-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--ith-radius);
+}
+
+.kit-tree-view__name + .kit-explorer__menue-knopf {
+  margin-left: auto;
+}
+
+.kit-explorer-loeschen__text {
+  margin: 0;
+}
+
+.kit-explorer-loeschen__knoepfe {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: $spacer;
+}
+
+.kit-explorer-loeschen__abbrechen {
+  @extend .btn;
+  @extend .btn-secondary;
+  --bs-btn-color: var(--ith-blue);
+  --bs-btn-bg: #fff;
+  --bs-btn-border-color: var(--ith-blue);
+  --bs-btn-hover-color: var(--ith-blue);
+  --bs-btn-hover-bg: var(--ith-ice);
+  --bs-btn-hover-border-color: var(--ith-blue);
+  --bs-btn-active-color: var(--ith-blue);
+  --bs-btn-active-bg: var(--ith-mist);
+  --bs-btn-active-border-color: var(--ith-blue);
+}
+
+.kit-explorer-loeschen__loeschen {
+  @extend .btn;
+  @extend .btn-danger;
+  --bs-btn-bg: var(--ith-danger);
+  --bs-btn-border-color: var(--ith-danger);
+}
+
+@media (hover: none) {
+  .kit-explorer__menue-knopf {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .kit-tree-view__eintrag,
+  .kit-ordner-ansicht__eintrag {
+    min-height: 44px;
+    -webkit-touch-callout: none;
+  }
+
+  .kit-explorer-menue__eintrag {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .kit-explorer {
+    flex-direction: column;
+  }
+
+  .kit-explorer__baum {
+    flex: 0 0 auto;
+    max-height: 40vh;
+    border-right: 0;
+    border-bottom: $border-width solid var(--ith-border);
+  }
+
+  .kit-ordner-ansicht__kopf,
+  .kit-ordner-ansicht__eintrag {
+    grid-template-columns: 1.25rem minmax(0, 1fr) auto 0 0 auto;
+  }
+
+  .kit-ordner-ansicht__geaendert,
+  .kit-ordner-ansicht__art,
+  .kit-ordner-ansicht__spalte:nth-child(2),
+  .kit-ordner-ansicht__spalte:nth-child(3) {
+    display: none;
   }
 }

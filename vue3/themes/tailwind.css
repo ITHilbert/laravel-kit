@@ -678,9 +678,10 @@
     @apply select-none text-sm text-(color:--ith-text) focus:outline-none;
   }
 
+  /* Spalten: Symbol, Name, Anzahl (mitAnzahl), Geändert, Typ, Menü-Knopf (nur Touch) */
   .kit-ordner-ansicht__kopf,
   .kit-ordner-ansicht__eintrag {
-    @apply grid grid-cols-[1.25rem_minmax(0,1fr)_9rem_9rem] items-center gap-x-2 px-2;
+    @apply grid grid-cols-[1.25rem_minmax(0,1fr)_auto_9rem_9rem_auto] items-center gap-x-2 px-2;
   }
 
   .kit-ordner-ansicht__kopf {
@@ -688,7 +689,15 @@
   }
 
   .kit-ordner-ansicht__spalte:first-child {
-    @apply col-span-2;
+    @apply col-start-1 col-span-2;
+  }
+
+  .kit-ordner-ansicht__spalte:nth-child(2) {
+    @apply col-start-4;
+  }
+
+  .kit-ordner-ansicht__spalte:nth-child(3) {
+    @apply col-start-5;
   }
 
   .kit-ordner-ansicht__eintrag {
@@ -716,7 +725,27 @@
   }
 
   .kit-ordner-ansicht__name {
-    @apply truncate;
+    @apply col-start-2 truncate;
+  }
+
+  .kit-ordner-ansicht__eintrag > .kit-explorer__umbenennen {
+    @apply col-start-2;
+  }
+
+  .kit-ordner-ansicht__anzahl {
+    @apply col-start-3;
+  }
+
+  .kit-ordner-ansicht__geaendert {
+    @apply col-start-4;
+  }
+
+  .kit-ordner-ansicht__art {
+    @apply col-start-5;
+  }
+
+  .kit-ordner-ansicht__eintrag > .kit-explorer__menue-knopf {
+    @apply col-start-6;
   }
 
   .kit-ordner-ansicht__geaendert,
@@ -733,7 +762,7 @@
   }
 
   .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__eintrag {
-    @apply flex flex-col items-center gap-1 p-2 text-center;
+    @apply relative flex flex-col items-center gap-1 p-2 text-center;
   }
 
   .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__bild {
@@ -751,5 +780,97 @@
   .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__geaendert,
   .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__art {
     @apply hidden;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__eintrag > .kit-explorer__menue-knopf {
+    @apply absolute top-0 right-0;
+  }
+
+  /* Explorer 1.16.0: Anzahl der Dokumente, oberste Ebene, Menü-Knopf, Lösch-Dialog */
+  .kit-tree-view__anzahl,
+  .kit-ordner-ansicht__anzahl {
+    @apply rounded-full bg-(--ith-surface) px-1.5 text-xs text-(color:--ith-text-muted) tabular-nums;
+  }
+
+  .kit-tree-view__anzahl {
+    @apply ml-auto shrink-0;
+  }
+
+  .kit-tree-view__wurzel {
+    @apply min-h-10 border border-dashed border-transparent;
+  }
+
+  .kit-tree-view__wurzel.is-drop {
+    @apply border-(color:--ith-blue) bg-(--ith-ice);
+  }
+
+  /* Menü-Knopf „⋮“: nur auf Geräten ohne Hover (Touch) sichtbar, siehe unten */
+  .kit-explorer__menue-knopf {
+    @apply hidden shrink-0 items-center justify-center rounded-(--ith-radius) border-0 bg-transparent p-0 text-xl leading-none text-(color:--ith-text-muted);
+  }
+
+  .kit-tree-view__name + .kit-explorer__menue-knopf {
+    @apply ml-auto;
+  }
+
+  .kit-explorer-loeschen__text {
+    @apply m-0 text-(color:--ith-text);
+  }
+
+  .kit-explorer-loeschen__knoepfe {
+    @apply mt-4 flex justify-end gap-2;
+  }
+
+  .kit-explorer-loeschen__abbrechen {
+    @apply inline-flex items-center rounded-(--ith-radius) border border-(color:--ith-blue) bg-white px-4 py-2 text-sm font-medium text-(color:--ith-blue) hover:bg-(--ith-ice) focus:outline-none focus-visible:ring-2 focus-visible:ring-(color:--ith-blue);
+  }
+
+  .kit-explorer-loeschen__loeschen {
+    @apply inline-flex items-center rounded-(--ith-radius) border border-(color:--ith-danger) bg-(--ith-danger) px-4 py-2 text-sm font-medium text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-(color:--ith-danger) focus-visible:ring-offset-2;
+  }
+
+  @media (hover: none) {
+    .kit-explorer__menue-knopf {
+      display: inline-flex;
+      min-width: 44px;
+      min-height: 44px;
+    }
+
+    .kit-tree-view__eintrag,
+    .kit-ordner-ansicht__eintrag {
+      min-height: 44px;
+      -webkit-touch-callout: none;
+    }
+
+    .kit-explorer-menue__eintrag {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .kit-explorer {
+      flex-direction: column;
+    }
+
+    .kit-explorer__baum {
+      width: auto;
+      max-height: 40vh;
+      border-right-width: 0;
+      border-bottom: 1px solid var(--ith-border);
+    }
+
+    .kit-ordner-ansicht__kopf,
+    .kit-ordner-ansicht__eintrag {
+      grid-template-columns: 1.25rem minmax(0, 1fr) auto 0 0 auto;
+    }
+
+    .kit-ordner-ansicht__geaendert,
+    .kit-ordner-ansicht__art,
+    .kit-ordner-ansicht__spalte:nth-child(2),
+    .kit-ordner-ansicht__spalte:nth-child(3) {
+      display: none;
+    }
   }
 }

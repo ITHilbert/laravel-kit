@@ -13,7 +13,33 @@ export interface KitExplorerKnoten {
   geaendert?: string
   /** Anzeigetext, z. B. "PDF-Dokument". */
   art?: string
+  /** Anzahl der Dokumente eines Ordners für `mitAnzahl`; fehlt = Dateien direkt im Ordner. */
+  anzahl?: number
 }
+
+/** id der Wurzel: gedachter Ordner über der obersten Ebene (`mitWurzel`). */
+export const KIT_EXPLORER_WURZEL_ID = ''
+
+/** true, wenn `k` die Wurzel ist (Ziel bzw. Ordner auf oberster Ebene). */
+export const istWurzel = (k: KitExplorerKnoten | null | undefined): boolean => k?.id === KIT_EXPLORER_WURZEL_ID
+
+/** Gedachter Ordner mit allen Wurzeln als Kindern; die übergebene Liste wird nicht kopiert und nicht geändert. */
+export function wurzelKnoten(wurzeln: KitExplorerKnoten[]): KitExplorerKnoten {
+  return { id: KIT_EXPLORER_WURZEL_ID, name: '', typ: 'ordner', kinder: wurzeln }
+}
+
+/**
+ * Anzahl der Dokumente eines Ordners: `anzahl`, wenn sie eine ganze Zahl ≥ 0 ist, sonst die Dateien direkt im Ordner.
+ * Für Dateien undefined.
+ */
+export function dokumentAnzahl(k: KitExplorerKnoten): number | undefined {
+  if (k.typ !== 'ordner') return undefined
+  if (Number.isInteger(k.anzahl) && (k.anzahl as number) >= 0) return k.anzahl
+  return (k.kinder ?? []).filter((x) => x.typ === 'datei').length
+}
+
+/** Vorlesetext der Anzahl: „1 Dokument“, sonst „<n> Dokumente“. */
+export const anzahlText = (n: number) => (n === 1 ? '1 Dokument' : `${n} Dokumente`)
 
 export type KitExplorerStandardAktion = 'neuer-ordner' | 'umbenennen' | 'loeschen' | 'verschieben' | 'kopieren' | 'senden' | 'oeffnen'
 
@@ -85,10 +111,13 @@ export function alleIds(wurzeln: readonly KitExplorerKnoten[], menge = new Set<s
 
 /**
  * Darf `quelle` in `ziel` verschoben oder kopiert werden?
- * Nein, wenn das Ziel kein Ordner ist, die Quelle selbst oder ein Ordner unterhalb der Quelle.
+ * Nein, wenn das Ziel kein Ordner ist, die Quelle selbst oder ein Ordner unterhalb der Quelle;
+ * bei der Wurzel als Ziel auch, wenn die Quelle schon auf oberster Ebene liegt.
  */
 export function zielErlaubt(quelle: KitExplorerKnoten, ziel: KitExplorerKnoten | undefined): ziel is KitExplorerKnoten {
   if (!ziel || ziel.typ !== 'ordner' || ziel.id === quelle.id) return false
+  // Wurzel: Einträge der obersten Ebene liegen schon dort.
+  if (istWurzel(ziel)) return !(ziel.kinder ?? []).some((k) => k.id === quelle.id)
   return !pfadZu(quelle.kinder ?? [], ziel.id)
 }
 
