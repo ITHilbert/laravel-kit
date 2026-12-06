@@ -24,7 +24,7 @@ final class Vue3FelderQuelltextTest extends TestCase
 
     private const EXTRA_TEILE = ['kit-input-password__toggle', 'kit-input-euro__suffix', 'kit-input-percent__suffix', 'kit-toggle__thumb'];
 
-    private const ZUSTAENDE = ['is-open', 'is-active', 'is-invalid', 'disabled'];
+    private const ZUSTAENDE = ['is-open', 'is-active', 'is-invalid', 'is-cut', 'is-drop', 'disabled'];
 
     private const BOOTSTRAP = '/^(btn|modal|card|row)(-.*)?$|^(nav|form|col)-/';
 
