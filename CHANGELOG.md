@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.15.1 – 2026-12-06
+- Sicherheit: `dompurify` auf `^3.5.1` gehoben (npm audit: hohe Lücke GHSA-hrxw-jjj6-2g2j in < 3.5.0, Umgehung von `SAFE_FOR_TEMPLATES` über verschachteltes `<form>`). Das Kit ruft `DOMPurify.sanitize()` im `markdown-viewer` ohne `SAFE_FOR_TEMPLATES` auf; nutzende Apps erhalten die neue Version mit ihrem nächsten `npm install` (#2960).
+
 ## 1.15.0 – 2026-12-06
 ### Explorer
 - Neu: Vue-3-Komponenten `kit-tree-view` (Ordnerbaum, optional mit Dateien), `kit-ordner-ansicht` (Inhalt eines Ordners als Liste mit Spalten Name, Geändert, Typ oder als Kacheln mit Vorschaubild) und `kit-explorer` (beide nebeneinander) unter `vue3/components/explorer/`; Exporte `KitTreeView`, `KitOrdnerAnsicht`, `KitExplorer` und Typen `KitExplorerKnoten`, `KitExplorerAktion`, `KitMenueEintrag` aus `vue3/index.ts`. Bedienung wie im Windows Explorer: erweiterbares Kontextmenü (`menue`, `standardMenue`), F2, Entf, Strg+X/C/V, Ziehen (Strg oder Umschalt = kopieren). Die Komponenten melden jede Aktion als Ereignis `aktion`; ausführen, Rechte prüfen und Löschen bestätigen macht die Anwendung. Regeln in beiden Themes, Kontextmenü-Position in `vue3/kit.css` (#2959).
