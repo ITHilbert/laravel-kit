@@ -16,7 +16,7 @@ final class Vue3QuelltextTest extends TestCase
 {
     use ChangelogHilfe;
 
-    private const ZUSTAENDE = ['is-open', 'is-active', 'is-invalid', 'disabled'];
+    private const ZUSTAENDE = ['is-open', 'is-active', 'is-invalid', 'is-cut', 'is-drop', 'disabled'];
 
     private const BOOTSTRAP = '/^(btn|modal|card|row)(-.*)?$|^(nav|form|col)-/';
 
