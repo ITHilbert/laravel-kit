@@ -2,7 +2,7 @@
 // Ablage und gezogener Eintrag liegen in einem gemeinsamen Zustand: kit-explorer stellt ihn für beide Teile bereit,
 // allein genutzte Teile haben je einen eigenen.
 import { computed, inject, nextTick, provide, ref, watch, type InjectionKey, type Ref } from 'vue'
-import { mitStrg, STANDARD_MENUE, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './explorer'
+import { mitStrg, STANDARD_MENUE, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
 
 export interface Ablage {
   knoten: KitExplorerKnoten

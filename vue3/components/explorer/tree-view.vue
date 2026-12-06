@@ -4,7 +4,7 @@
 // Props: knoten (Wurzeln), mitDateien, menue, standardMenue, v-model:auswahl, v-model:offen.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBedienung } from './bedienung'
-import { alleIds, pfadZu, sortiert, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './explorer'
+import { alleIds, pfadZu, sortiert, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
 import KitExplorerMenue from './menue.vue'
 import { SYMBOL_DATEI, SYMBOL_ORDNER, SYMBOL_PFEIL } from './symbole'
 

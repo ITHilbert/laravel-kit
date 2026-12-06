@@ -48,7 +48,7 @@ export { KitCombobox, KitSearch, KitInputToken, KitInputList }
 export { KitTabs, KitTab, KitTabPanel, KitAccordion, KitAccordionItem }
 export { KitDialog, KitDialogClose, KitDialogTitle, KitDialogTrigger }
 export { KitTreeView, KitOrdnerAnsicht, KitExplorer }
-export type { KitExplorerKnoten, KitExplorerAktion, KitMenueEintrag } from './components/explorer/explorer'
+export type { KitExplorerKnoten, KitExplorerAktion, KitMenueEintrag } from './components/explorer/modell'
 
 /** Alle Kit-Komponenten, Schlüssel = Tag-Name. */
 const komponenten = {

@@ -5,7 +5,7 @@
 // Props: knoten, mitDateien, ansicht, menue, standardMenue, v-model:ordner.
 import { computed, ref, watch } from 'vue'
 import { stelleZustandBereit } from './bedienung'
-import { finde, pfadZu, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './explorer'
+import { finde, pfadZu, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
 import KitOrdnerAnsicht from './ordner-ansicht.vue'
 import KitTreeView from './tree-view.vue'
 

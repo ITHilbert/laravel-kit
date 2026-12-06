@@ -4,7 +4,7 @@
 // Props: ordner, ansicht ('liste' | 'kacheln'), menue, standardMenue, v-model:auswahl.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBedienung } from './bedienung'
-import { sortiert, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './explorer'
+import { sortiert, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
 import KitExplorerMenue from './menue.vue'
 import { SYMBOL_DATEI, SYMBOL_ORDNER } from './symbole'
 
