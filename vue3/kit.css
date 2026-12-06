@@ -215,3 +215,9 @@
 .kit-tabs__panel[hidden] {
   display: none;
 }
+
+/* Explorer: Kontextmenü an der Mausposition (left/top setzt die Komponente) über dem Seiteninhalt. */
+.kit-explorer-menue {
+  position: fixed;
+  z-index: 1060;
+}

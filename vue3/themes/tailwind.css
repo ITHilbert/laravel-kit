@@ -602,4 +602,154 @@
   .kit-show-date {
     @apply whitespace-nowrap;
   }
+
+  /* Explorer (kit-tree-view, kit-ordner-ansicht, kit-explorer): schlicht wie der Windows Explorer */
+  .kit-explorer {
+    @apply flex min-h-64 overflow-hidden rounded-(--ith-radius) border border-(color:--ith-border) bg-white text-sm text-(color:--ith-text);
+  }
+
+  .kit-explorer__baum {
+    @apply w-64 shrink-0 overflow-auto border-r border-(color:--ith-border) py-1;
+  }
+
+  .kit-explorer__inhalt {
+    @apply min-w-0 flex-1 overflow-auto;
+  }
+
+  .kit-explorer__inhalt > .kit-ordner-ansicht {
+    @apply min-h-full;
+  }
+
+  .kit-explorer__umbenennen {
+    @apply min-w-0 rounded-none border border-(color:--ith-blue) bg-white px-1 py-0 text-sm text-(color:--ith-text) focus:outline-none;
+  }
+
+  .kit-explorer-menue {
+    @apply min-w-44 rounded-(--ith-radius) border border-(color:--ith-border) bg-white py-1 text-sm text-(color:--ith-text) shadow-lg focus:outline-none;
+  }
+
+  .kit-explorer-menue__eintrag {
+    @apply cursor-default px-4 py-1.5 hover:bg-(--ith-ice) focus:bg-(--ith-ice) focus:outline-none;
+  }
+
+  .kit-explorer-menue__eintrag.disabled {
+    @apply cursor-not-allowed text-(color:--ith-text-muted) hover:bg-transparent focus:bg-transparent;
+  }
+
+  .kit-tree-view {
+    @apply select-none text-sm text-(color:--ith-text);
+  }
+
+  .kit-tree-view__eintrag {
+    @apply flex cursor-default items-center gap-1 border border-transparent py-0.5 pr-2 hover:bg-(--ith-ice) focus:outline-none focus-visible:border-(color:--ith-blue);
+    padding-left: calc(var(--kit-tree-ebene, 0) * 1rem + 0.25rem);
+  }
+
+  .kit-tree-view__eintrag.is-active {
+    @apply bg-(--ith-mist);
+  }
+
+  .kit-tree-view__eintrag.is-cut > .kit-tree-view__symbol,
+  .kit-tree-view__eintrag.is-cut > .kit-tree-view__name {
+    @apply opacity-50;
+  }
+
+  .kit-tree-view__eintrag.is-drop {
+    @apply border-(color:--ith-blue) bg-(--ith-ice);
+  }
+
+  .kit-tree-view__pfeil {
+    @apply inline-flex w-4 shrink-0 justify-center text-(color:--ith-text-muted) transition-transform;
+  }
+
+  .kit-tree-view__eintrag.is-open > .kit-tree-view__pfeil {
+    @apply rotate-90;
+  }
+
+  .kit-tree-view__symbol {
+    @apply inline-flex shrink-0 text-(color:--ith-sky);
+  }
+
+  .kit-tree-view__name {
+    @apply truncate;
+  }
+
+  .kit-ordner-ansicht {
+    @apply select-none text-sm text-(color:--ith-text) focus:outline-none;
+  }
+
+  .kit-ordner-ansicht__kopf,
+  .kit-ordner-ansicht__eintrag {
+    @apply grid grid-cols-[1.25rem_minmax(0,1fr)_9rem_9rem] items-center gap-x-2 px-2;
+  }
+
+  .kit-ordner-ansicht__kopf {
+    @apply border-b border-(color:--ith-border) py-1 text-xs text-(color:--ith-text-muted);
+  }
+
+  .kit-ordner-ansicht__spalte:first-child {
+    @apply col-span-2;
+  }
+
+  .kit-ordner-ansicht__eintrag {
+    @apply cursor-default border border-transparent py-0.5 hover:bg-(--ith-ice) focus:outline-none focus-visible:border-(color:--ith-blue);
+  }
+
+  .kit-ordner-ansicht__eintrag.is-active {
+    @apply bg-(--ith-mist);
+  }
+
+  .kit-ordner-ansicht__eintrag.is-cut > * {
+    @apply opacity-50;
+  }
+
+  .kit-ordner-ansicht__eintrag.is-drop {
+    @apply border-(color:--ith-blue) bg-(--ith-ice);
+  }
+
+  .kit-ordner-ansicht__symbol {
+    @apply inline-flex justify-center text-(color:--ith-sky);
+  }
+
+  .kit-ordner-ansicht__bild {
+    @apply h-5 w-5 object-cover;
+  }
+
+  .kit-ordner-ansicht__name {
+    @apply truncate;
+  }
+
+  .kit-ordner-ansicht__geaendert,
+  .kit-ordner-ansicht__art {
+    @apply truncate text-(color:--ith-text-muted);
+  }
+
+  .kit-ordner-ansicht__leer {
+    @apply m-0 p-6 text-center text-(color:--ith-text-muted);
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__liste {
+    @apply grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-2 p-2;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__eintrag {
+    @apply flex flex-col items-center gap-1 p-2 text-center;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__bild {
+    @apply h-24 w-full object-contain;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__symbol {
+    @apply h-24 items-center text-6xl;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__name {
+    @apply w-full;
+  }
+
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__geaendert,
+  .kit-ordner-ansicht--kacheln .kit-ordner-ansicht__art {
+    @apply hidden;
+  }
 }

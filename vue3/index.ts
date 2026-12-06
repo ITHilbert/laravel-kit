@@ -37,6 +37,9 @@ import KitLabel from './components/label/label.vue'
 import KitForm from './components/form/form.vue'
 import KitInputGroup from './components/input-group/input-group.vue'
 import KitInputGroupText from './components/input-group/input-group-text.vue'
+import KitTreeView from './components/explorer/tree-view.vue'
+import KitOrdnerAnsicht from './components/explorer/ordner-ansicht.vue'
+import KitExplorer from './components/explorer/explorer.vue'
 
 export { KitLabel, KitForm, KitInputGroup, KitInputGroupText }
 export { KitInputNumber, KitInputInt, KitInputEuro, KitInputPercent, KitSelect, KitCheckbox, KitRadio, KitToggle, KitInputFile }
@@ -44,6 +47,8 @@ export { KitInputText, KitInputEmail, KitInputPassword, KitInputDate, KitInputCo
 export { KitCombobox, KitSearch, KitInputToken, KitInputList }
 export { KitTabs, KitTab, KitTabPanel, KitAccordion, KitAccordionItem }
 export { KitDialog, KitDialogClose, KitDialogTitle, KitDialogTrigger }
+export { KitTreeView, KitOrdnerAnsicht, KitExplorer }
+export type { KitExplorerKnoten, KitExplorerAktion, KitMenueEintrag } from './components/explorer/modell'
 
 /** Alle Kit-Komponenten, Schlüssel = Tag-Name. */
 const komponenten = {
@@ -79,6 +84,9 @@ const komponenten = {
   'kit-form': KitForm,
   'kit-input-group': KitInputGroup,
   'kit-input-group-text': KitInputGroupText,
+  'kit-tree-view': KitTreeView,
+  'kit-ordner-ansicht': KitOrdnerAnsicht,
+  'kit-explorer': KitExplorer,
 } satisfies Record<string, Component>
 
 export type KitTag = keyof typeof komponenten

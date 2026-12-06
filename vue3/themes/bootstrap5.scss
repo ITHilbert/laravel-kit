@@ -858,3 +858,264 @@
 .kit-show-date {
   white-space: nowrap;
 }
+
+// Explorer (kit-tree-view, kit-ordner-ansicht, kit-explorer): schlicht wie der Windows Explorer
+.kit-explorer {
+  display: flex;
+  min-height: 16rem;
+  overflow: hidden;
+  font-size: $font-size-sm;
+  color: var(--ith-text);
+  background-color: var(--bs-body-bg);
+  border: $border-width solid var(--ith-border);
+  border-radius: var(--ith-radius);
+
+  &__baum {
+    flex: 0 0 16rem;
+    overflow: auto;
+    padding: 0.25rem 0;
+    border-right: $border-width solid var(--ith-border);
+  }
+
+  &__inhalt {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: auto;
+
+    > .kit-ordner-ansicht {
+      min-height: 100%;
+    }
+  }
+
+  &__umbenennen {
+    min-width: 0;
+    padding: 0 0.25rem;
+    font-size: inherit;
+    color: var(--ith-text);
+    background-color: var(--bs-body-bg);
+    border: $border-width solid var(--ith-blue);
+    border-radius: 0;
+    outline: 0;
+  }
+}
+
+.kit-explorer-menue {
+  min-width: 11rem;
+  padding: 0.25rem 0;
+  font-size: $font-size-sm;
+  color: var(--ith-text);
+  background-color: var(--bs-body-bg);
+  border: $border-width solid var(--ith-border);
+  border-radius: var(--ith-radius);
+  box-shadow: $box-shadow;
+  outline: 0;
+
+  &__eintrag {
+    padding: 0.375rem 1rem;
+    cursor: default;
+    outline: 0;
+
+    &:hover,
+    &:focus {
+      background-color: var(--ith-ice);
+    }
+
+    &.disabled {
+      color: var(--ith-text-muted);
+      cursor: not-allowed;
+
+      &:hover,
+      &:focus {
+        background-color: transparent;
+      }
+    }
+  }
+}
+
+.kit-tree-view {
+  font-size: $font-size-sm;
+  color: var(--ith-text);
+  user-select: none;
+
+  &__eintrag {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem 0.125rem calc(var(--kit-tree-ebene, 0) * 1rem + 0.25rem);
+    cursor: default;
+    border: $border-width solid transparent;
+    outline: 0;
+
+    &:hover {
+      background-color: var(--ith-ice);
+    }
+
+    &:focus-visible {
+      border-color: var(--ith-blue);
+    }
+
+    &.is-active {
+      background-color: var(--ith-mist);
+    }
+
+    &.is-cut > .kit-tree-view__symbol,
+    &.is-cut > .kit-tree-view__name {
+      opacity: 0.5;
+    }
+
+    &.is-drop {
+      background-color: var(--ith-ice);
+      border-color: var(--ith-blue);
+    }
+
+    &.is-open > .kit-tree-view__pfeil {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__pfeil {
+    display: inline-flex;
+    flex: 0 0 1rem;
+    justify-content: center;
+    color: var(--ith-text-muted);
+    transition: transform 0.15s;
+  }
+
+  &__symbol {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ith-sky);
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.kit-ordner-ansicht {
+  font-size: $font-size-sm;
+  color: var(--ith-text);
+  user-select: none;
+  outline: 0;
+
+  &__kopf,
+  &__eintrag {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr) 9rem 9rem;
+    align-items: center;
+    column-gap: 0.5rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  &__kopf {
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+    font-size: $font-size-sm * 0.9;
+    color: var(--ith-text-muted);
+    border-bottom: $border-width solid var(--ith-border);
+  }
+
+  &__spalte:first-child {
+    grid-column: span 2;
+  }
+
+  &__eintrag {
+    cursor: default;
+    border: $border-width solid transparent;
+    outline: 0;
+
+    &:hover {
+      background-color: var(--ith-ice);
+    }
+
+    &:focus-visible {
+      border-color: var(--ith-blue);
+    }
+
+    &.is-active {
+      background-color: var(--ith-mist);
+    }
+
+    &.is-cut > * {
+      opacity: 0.5;
+    }
+
+    &.is-drop {
+      background-color: var(--ith-ice);
+      border-color: var(--ith-blue);
+    }
+  }
+
+  &__symbol {
+    display: inline-flex;
+    justify-content: center;
+    color: var(--ith-sky);
+  }
+
+  &__bild {
+    width: 1.25rem;
+    height: 1.25rem;
+    object-fit: cover;
+  }
+
+  &__name,
+  &__geaendert,
+  &__art {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__geaendert,
+  &__art {
+    color: var(--ith-text-muted);
+  }
+
+  &__leer {
+    margin: 0;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--ith-text-muted);
+  }
+
+  &--kacheln {
+    .kit-ordner-ansicht__liste {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+      gap: 0.5rem;
+      padding: 0.5rem;
+    }
+
+    .kit-ordner-ansicht__eintrag {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.5rem;
+      text-align: center;
+    }
+
+    .kit-ordner-ansicht__bild {
+      width: 100%;
+      height: 6rem;
+      object-fit: contain;
+    }
+
+    .kit-ordner-ansicht__symbol {
+      align-items: center;
+      height: 6rem;
+      font-size: 3.75rem;
+    }
+
+    .kit-ordner-ansicht__name {
+      width: 100%;
+    }
+
+    .kit-ordner-ansicht__geaendert,
+    .kit-ordner-ansicht__art {
+      display: none;
+    }
+  }
+}

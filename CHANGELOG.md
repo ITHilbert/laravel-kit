@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.0 – 2026-12-06
+### Explorer
+- Neu: Vue-3-Komponenten `kit-tree-view` (Ordnerbaum, optional mit Dateien), `kit-ordner-ansicht` (Inhalt eines Ordners als Liste mit Spalten Name, Geändert, Typ oder als Kacheln mit Vorschaubild) und `kit-explorer` (beide nebeneinander) unter `vue3/components/explorer/`; Exporte `KitTreeView`, `KitOrdnerAnsicht`, `KitExplorer` und Typen `KitExplorerKnoten`, `KitExplorerAktion`, `KitMenueEintrag` aus `vue3/index.ts`. Bedienung wie im Windows Explorer: erweiterbares Kontextmenü (`menue`, `standardMenue`), F2, Entf, Strg+X/C/V, Ziehen (Strg oder Umschalt = kopieren). Die Komponenten melden jede Aktion als Ereignis `aktion`; ausführen, Rechte prüfen und Löschen bestätigen macht die Anwendung. Regeln in beiden Themes, Kontextmenü-Position in `vue3/kit.css` (#2959).
+
 ## 1.14.1 – 2026-11-28
 - Behoben: `RemoteExecuteTool` und `RemoteSyncTool` nehmen `Laravel\Mcp\Request` statt Einzelparametern (`handle(Request $request)`); fehlender oder leerer `command` bzw. `files` liefert eine Fehlermeldung ohne Prozessstart (#2470).
 
