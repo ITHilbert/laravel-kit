@@ -1,5 +1,5 @@
 # Plan explorer-mobil (#2980)
-Stand: Spec-Diff (AK18–AK25), nächster Schritt test-writer
+Stand: T1, T2 fertig (de98b3d6), T3 Host-Demo fertig, Echtlauf ok; nächster Schritt abschliessen
 Spec: .project/features/explorer/spec.md (AK18–AK25, Annahmen 7–12)
 Bestehende Tests: tests/vue3/explorer-tree-view.test.ts, tests/vue3/explorer-ordner-ansicht.test.ts, tests/vue3/explorer.test.ts, tests/vue3/explorer-kern.test.ts, tests/vue3/felder-rahmen.test.ts, tests/vue3/themes-build.test.ts, tests/vue3/typecheck.test.ts
 
@@ -11,6 +11,6 @@ c) Ja: loeschenBestaetigen, mitWurzel, mitAnzahl als Option mit Standard aus; Me
 Entscheidung: für alle als Option mit sicherem Standard, Minor 1.16.0; Umstellung in dokumente als Folge-Task.
 
 ## Aufgaben
-- [ ] T1 (AK18–AK24) [senior] Mobil, Wurzel, Lösch-Dialog, Anzahl in modell.ts/bedienung.ts/tree-view.vue/ordner-ansicht.vue/explorer.vue/menue.vue — Tests: tests/vue3/explorer-mobil.test.ts
-- [ ] T2 (AK25) [senior] index.ts-Exporte, Themes, README, CHANGELOG 1.16.0 — Tests: tests/vue3/explorer-kern.test.ts
-- [ ] T3 (AK25) [junior] Host-Seite /ui-kit-vue3 mit mitWurzel, loeschenBestaetigen, mitAnzahl — Nachweis per echtlauf
+- [x] T1 (AK18–AK24) [senior] Mobil, Wurzel, Lösch-Dialog, Anzahl in modell.ts/bedienung.ts/tree-view.vue/ordner-ansicht.vue/explorer.vue/menue.vue — Tests: tests/vue3/explorer-mobil.test.ts
+- [x] T2 (AK25) [senior] index.ts-Exporte, Themes, README, CHANGELOG 1.16.0 — Tests: tests/vue3/explorer-kern.test.ts
+- [x] T3 (AK25) [junior] Host-Seite /ui-kit-vue3 mit mitWurzel, loeschenBestaetigen, mitAnzahl — Nachweis per echtlauf
