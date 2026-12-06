@@ -1,10 +1,17 @@
 <script setup lang="ts">
 // kit-tree-view: Ordnerbaum wie im Windows Explorer (ARIA tree, flache Liste von treeitems mit aria-level).
 // Zeigt nur an und meldet Aktionen über `aktion`; die übergebenen Knoten bleiben unverändert.
-// Props: knoten (Wurzeln), mitDateien, menue, standardMenue, v-model:auswahl, v-model:offen.
+// Props: knoten (Wurzeln), mitDateien, menue, standardMenue, v-model:auswahl, v-model:offen,
+// mitWurzel (freie Fläche = oberste Ebene), loeschenBestaetigen (Lösch-Dialog), mitAnzahl (Anzahl der Dokumente).
+// Touch: Menü-Knopf je Eintrag und Langdruck öffnen das Kontextmenü.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBedienung } from './bedienung'
-import { alleIds, pfadZu, sortiert, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
+import { useLangdruck } from './langdruck'
+import {
+  alleIds, anzahlText, dokumentAnzahl, KIT_EXPLORER_WURZEL_ID, pfadZu, sortiert, wurzelKnoten,
+  type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag,
+} from './modell'
+import KitExplorerLoeschen from './loeschen-dialog.vue'
 import KitExplorerMenue from './menue.vue'
 import { SYMBOL_DATEI, SYMBOL_ORDNER, SYMBOL_PFEIL } from './symbole'
 
@@ -17,6 +24,9 @@ const props = defineProps<{
   standardMenue?: string[]
   auswahl?: string
   offen?: string[]
+  mitWurzel?: boolean
+  loeschenBestaetigen?: boolean
+  mitAnzahl?: boolean
 }>()
 const emit = defineEmits<{
   aktion: [aktion: KitExplorerAktion]
@@ -32,9 +42,14 @@ interface Zeile {
   offen: boolean
   position: number
   anzahl: number
+  /** Anzahl der Dokumente (mitAnzahl), sonst undefined. */
+  dokumente: number | undefined
 }
 
 const wurzel = ref<HTMLElement | null>(null)
+const flaeche = ref<HTMLElement | null>(null)
+/** Gedachter Ordner der obersten Ebene (mitWurzel). */
+const wurzelOrdner = computed(() => wurzelKnoten(props.knoten))
 const gewaehlt = ref<string | undefined>(props.auswahl)
 const aufgeklappt = ref<string[]>([...(props.offen ?? [])])
 
@@ -61,7 +76,8 @@ const zeilen = computed<Zeile[]>(() => {
     kinder.forEach((k, i) => {
       const aufklappbar = k.typ === 'ordner' && sichtbar(k.kinder).length > 0
       const istOffen = aufklappbar && offen.has(k.id)
-      aus.push({ knoten: k, ebene, eltern, aufklappbar, offen: istOffen, position: i + 1, anzahl: kinder.length })
+      const dokumente = props.mitAnzahl ? dokumentAnzahl(k) : undefined
+      aus.push({ knoten: k, ebene, eltern, aufklappbar, offen: istOffen, position: i + 1, anzahl: kinder.length, dokumente })
       if (istOffen) sammle(k.kinder, ebene + 1, k)
     })
   }
@@ -112,7 +128,10 @@ const b = useBedienung({
   standardMenue: () => props.standardMenue,
   einfuegeZiel: (k) => (k?.typ === 'ordner' ? k : undefined),
   fokussiere: (k) => void fokussiere(k),
+  loeschenBestaetigen: () => !!props.loeschenBestaetigen,
+  vorhanden: (id) => alleIds(props.knoten).has(id),
 })
+const lang = useLangdruck()
 const { bearbeitet, neuerName, feldRef, feldEingabe, feldTaste, umbenennenBeenden, menueOffen, menueX, menueY, menuePunkte } = b
 
 // Randfall 3: neue Daten → Auswahl und aufgeklappte Ordner bleiben, soweit ihre ids noch existieren.
@@ -169,15 +188,65 @@ function klick(e: MouseEvent, z: Zeile) {
 }
 
 function rechtsklick(e: MouseEvent, z: Zeile) {
+  if (lang.kontextmenueErledigt()) {
+    e.preventDefault()
+    return
+  }
   waehle(z.knoten.id)
   const el = e.currentTarget as HTMLElement
   el.focus()
   b.menueOeffnen(e, z.knoten, el)
 }
+
+/** Menü eines Eintrags an einer Position (Menü-Knopf, Langdruck): wählt ihn aus, ohne auf- oder zuzuklappen. */
+function menueAn(z: Zeile, x: number, y: number) {
+  const el = element(z.knoten.id)
+  if (!el) return
+  waehle(z.knoten.id)
+  el.focus()
+  b.menueOeffnenAn(x, y, z.knoten, el)
+}
+
+function knopfKlick(e: MouseEvent, z: Zeile) {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  menueAn(z, r.left, r.bottom)
+}
+
+/** Menü der freien Fläche (oberste Ebene): Neuer Ordner, Einfügen. */
+function wurzelMenueAn(x: number, y: number) {
+  const el = (fokusId.value !== undefined ? element(fokusId.value) : undefined) ?? flaeche.value
+  if (el) b.menueOeffnenAn(x, y, wurzelOrdner.value, el, true)
+}
+
+function wurzelRechtsklick(e: MouseEvent) {
+  e.preventDefault()
+  if (lang.kontextmenueErledigt()) return
+  wurzelMenueAn(e.clientX, e.clientY)
+}
+
+/** pointerdown: Langdruck auf einem Eintrag oder (mitWurzel) auf der freien Fläche. */
+function zeigerStart(e: PointerEvent) {
+  const ziel = e.target
+  if (ziel instanceof HTMLInputElement) return lang.start(e, undefined)
+  const z = zeileVon(ziel)
+  if (z) return lang.start(e, (x, y) => menueAn(z, x, y))
+  const aufFlaeche = props.mitWurzel && ziel instanceof Node && !!flaeche.value?.contains(ziel)
+  lang.start(e, aufFlaeche ? wurzelMenueAn : undefined)
+}
 </script>
 
 <template>
-  <div ref="wurzel" class="kit-tree-view" role="tree" aria-label="Ordner" @keydown="taste">
+  <div
+    ref="wurzel"
+    class="kit-tree-view"
+    role="tree"
+    aria-label="Ordner"
+    @keydown="taste"
+    @pointerdown="zeigerStart"
+    @pointermove="lang.bewegt"
+    @pointerup="lang.ende"
+    @pointercancel="lang.ende"
+  >
     <div
       v-for="z in zeilen"
       :key="z.knoten.id"
@@ -232,7 +301,31 @@ function rechtsklick(e: MouseEvent, z: Zeile) {
         @dblclick.stop
       />
       <span v-else class="kit-tree-view__name">{{ z.knoten.name }}</span>
+      <span v-if="z.dokumente !== undefined" class="kit-tree-view__anzahl" role="img" :aria-label="anzahlText(z.dokumente)">{{ z.dokumente }}</span>
+      <button
+        type="button"
+        class="kit-explorer__menue-knopf"
+        tabindex="-1"
+        aria-haspopup="menu"
+        :aria-label="`Aktionen für ${z.knoten.name}`"
+        @pointerdown.stop
+        @click.stop="knopfKlick($event, z)"
+        @dblclick.stop
+      >
+        <span aria-hidden="true">⋮</span>
+      </button>
     </div>
+    <div
+      v-if="props.mitWurzel"
+      ref="flaeche"
+      class="kit-tree-view__wurzel"
+      :class="{ 'is-drop': b.dropId.value === KIT_EXPLORER_WURZEL_ID }"
+      @contextmenu.stop="wurzelRechtsklick"
+      @dragenter.stop="b.ziehUeber($event, wurzelOrdner)"
+      @dragover.stop="b.ziehUeber($event, wurzelOrdner)"
+      @dragleave.stop="b.ziehVerlassen($event, wurzelOrdner)"
+      @drop.stop="b.ablegen($event, wurzelOrdner)"
+    ></div>
     <KitExplorerMenue
       :offen="menueOffen"
       :x="menueX"
@@ -240,6 +333,12 @@ function rechtsklick(e: MouseEvent, z: Zeile) {
       :punkte="menuePunkte"
       @waehle="b.menueWaehlen"
       @schliessen="b.menueSchliessen"
+    />
+    <KitExplorerLoeschen
+      v-if="props.loeschenBestaetigen"
+      :knoten="b.zuLoeschen.value"
+      @loeschen="b.loeschenBestaetigt"
+      @abbrechen="b.loeschenAbbrechen"
     />
   </div>
 </template>

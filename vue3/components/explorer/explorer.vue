@@ -2,7 +2,8 @@
 // kit-explorer: Baum (links) und Ordner-Ansicht (rechts) wie im Windows Explorer, mit gemeinsamer Ablage und gemeinsamem Ziehen.
 // Ordner öffnen (Klick im Baum, Doppelklick/Enter in der Ansicht) erledigt der Explorer selbst; alle übrigen
 // Aktionen der Teile kommen genau einmal als `aktion` heraus.
-// Props: knoten, mitDateien, ansicht, menue, standardMenue, v-model:ordner.
+// Props: knoten, mitDateien, ansicht, menue, standardMenue, v-model:ordner;
+// mitWurzel, loeschenBestaetigen, mitAnzahl gehen an beide Teile (mitWurzel wirkt nur im Baum).
 import { computed, ref, watch } from 'vue'
 import { stelleZustandBereit } from './bedienung'
 import { finde, pfadZu, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
@@ -18,6 +19,9 @@ const props = defineProps<{
   menue?: KitMenueEintrag[]
   standardMenue?: string[]
   ordner?: string
+  mitWurzel?: boolean
+  loeschenBestaetigen?: boolean
+  mitAnzahl?: boolean
 }>()
 const emit = defineEmits<{
   aktion: [aktion: KitExplorerAktion]
@@ -105,6 +109,9 @@ function ausInhalt(a: KitExplorerAktion) {
         :mit-dateien="props.mitDateien"
         :menue="props.menue"
         :standard-menue="props.standardMenue"
+        :mit-wurzel="props.mitWurzel"
+        :loeschen-bestaetigen="props.loeschenBestaetigen"
+        :mit-anzahl="props.mitAnzahl"
         :auswahl="baumAuswahl"
         @update:auswahl="baumGewaehlt"
         @aktion="emit('aktion', $event)"
@@ -118,6 +125,9 @@ function ausInhalt(a: KitExplorerAktion) {
         :ansicht="props.ansicht"
         :menue="props.menue"
         :standard-menue="props.standardMenue"
+        :mit-wurzel="props.mitWurzel"
+        :loeschen-bestaetigen="props.loeschenBestaetigen"
+        :mit-anzahl="props.mitAnzahl"
         @aktion="ausInhalt"
       />
     </div>

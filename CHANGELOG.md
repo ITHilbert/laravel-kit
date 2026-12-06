@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0 – 2026-12-06
+### Explorer
+- Neu: Bedienung per Touch in `kit-tree-view` und `kit-ordner-ansicht`: Knopf „⋮“ je Eintrag (`.kit-explorer__menue-knopf`, sichtbar nur bei `@media (hover: none)`, Einträge dort mindestens 44px hoch) und Langdruck (500 ms) öffnen das Kontextmenü; in der Ordner-Ansicht öffnet ein Tippen den Eintrag wie ein Doppelklick. Bis 640px Breite stellt `kit-explorer` Baum und Inhalt untereinander dar.
+- Neu: Props `mitWurzel` (freie Fläche `.kit-tree-view__wurzel` für die oberste Ebene: Neuer Ordner, Einfügen, Ziehen; gemeldet als Wurzel mit `id ''`, Exporte `istWurzel` und `KIT_EXPLORER_WURZEL_ID`), `loeschenBestaetigen` (Lösch-Dialog mit `kit-dialog` vor `loeschen`) und `mitAnzahl` (Anzahl der Dokumente an Ordnern, Feld `anzahl` am Knoten oder Dateien direkt im Ordner). Alle drei Standard `false`: ohne sie bleibt das Verhalten wie in 1.15.0. Regeln für die neuen Klassen in beiden Themes (#2980).
+
 ## 1.15.1 – 2026-12-06
 - Sicherheit: `dompurify` auf `^3.5.1` gehoben (npm audit: hohe Lücke GHSA-hrxw-jjj6-2g2j in < 3.5.0, Umgehung von `SAFE_FOR_TEMPLATES` über verschachteltes `<form>`). Das Kit ruft `DOMPurify.sanitize()` im `markdown-viewer` ohne `SAFE_FOR_TEMPLATES` auf; nutzende Apps erhalten die neue Version mit ihrem nächsten `npm install` (#2960).
 

@@ -1,4 +1,4 @@
-// Gemeinsame Bedienung von kit-tree-view und kit-ordner-ansicht: Ablage (Strg+X/C/V), Ziehen, Kontextmenü, Umbenennen.
+// Gemeinsame Bedienung von kit-tree-view und kit-ordner-ansicht: Ablage (Strg+X/C/V), Ziehen, Kontextmenü, Umbenennen, Löschen.
 // Ablage und gezogener Eintrag liegen in einem gemeinsamen Zustand: kit-explorer stellt ihn für beide Teile bereit,
 // allein genutzte Teile haben je einen eigenen.
 import { computed, inject, nextTick, provide, ref, watch, type InjectionKey, type Ref } from 'vue'
@@ -41,6 +41,10 @@ export interface BedienungOptionen {
   einfuegeZiel: (knoten: KitExplorerKnoten | undefined) => KitExplorerKnoten | undefined
   /** Setzt den Fokus wieder auf den Eintrag (nach dem Umbenennen). */
   fokussiere: (knoten: KitExplorerKnoten) => void
+  /** Löschen erst nach Rückfrage im Dialog (`loeschenBestaetigen`). */
+  loeschenBestaetigen?: () => boolean
+  /** Gibt es den Eintrag mit `id` noch? Fehlt er, schließt der Lösch-Dialog ohne Ereignis (Randfall 7). */
+  vorhanden?: (id: string) => boolean
 }
 
 const FLAECHE = ['neuer-ordner', 'einfuegen']
@@ -102,6 +106,35 @@ export function useBedienung(opt: BedienungOptionen) {
     opt.fokussiere(k)
   }
 
+  // --- Löschen (mit loeschenBestaetigen erst nach dem Dialog) ---
+  const zuLoeschen = ref<KitExplorerKnoten | null>(null)
+
+  function loeschen(k: KitExplorerKnoten) {
+    if (opt.loeschenBestaetigen?.()) {
+      zuLoeschen.value = k
+      return
+    }
+    opt.melde({ aktion: 'loeschen', knoten: k })
+  }
+
+  function loeschenBestaetigt() {
+    const k = zuLoeschen.value
+    if (!k) return
+    zuLoeschen.value = null
+    opt.melde({ aktion: 'loeschen', knoten: k })
+  }
+
+  function loeschenAbbrechen() {
+    zuLoeschen.value = null
+  }
+
+  watch(
+    () => zuLoeschen.value !== null && opt.vorhanden !== undefined && !opt.vorhanden(zuLoeschen.value.id),
+    (fehlt) => {
+      if (fehlt) loeschenAbbrechen()
+    },
+  )
+
   // --- Tastenkürzel ---
   /** F2, Entf, Strg+X/C/V auf `k`; true = behandelt. */
   function kuerzel(e: KeyboardEvent, k: KitExplorerKnoten | undefined): boolean {
@@ -111,7 +144,7 @@ export function useBedienung(opt: BedienungOptionen) {
       return true
     }
     if (e.key === 'Delete' && k) {
-      opt.melde({ aktion: 'loeschen', knoten: k })
+      loeschen(k)
       return true
     }
     if (!mitStrg(e)) return false
@@ -137,10 +170,15 @@ export function useBedienung(opt: BedienungOptionen) {
 
   function menueOeffnen(e: MouseEvent, k: KitExplorerKnoten, element: HTMLElement, flaeche = false) {
     e.preventDefault()
+    menueOeffnenAn(e.clientX, e.clientY, k, element, flaeche)
+  }
+
+  /** Menü an einer Position öffnen (Menü-Knopf, Langdruck); `element` bekommt den Fokus beim Schließen zurück. */
+  function menueOeffnenAn(x: number, y: number, k: KitExplorerKnoten, element: HTMLElement, flaeche = false) {
     menueKnoten.value = k
     menueFlaeche.value = flaeche
-    menueX.value = e.clientX
-    menueY.value = e.clientY
+    menueX.value = x
+    menueY.value = y
     ausloeser = element
     menueOffen.value = true
   }
@@ -185,6 +223,9 @@ export function useBedienung(opt: BedienungOptionen) {
         break
       case 'einfuegen':
         einfuegen(k)
+        break
+      case 'loeschen':
+        loeschen(k)
         break
       default:
         opt.melde({ aktion: p.id, knoten: k })
@@ -254,6 +295,7 @@ export function useBedienung(opt: BedienungOptionen) {
     menueY,
     menuePunkte,
     menueOeffnen,
+    menueOeffnenAn,
     menueSchliessen,
     menueWaehlen,
     dropId,
@@ -262,5 +304,8 @@ export function useBedienung(opt: BedienungOptionen) {
     ziehVerlassen,
     ablegen,
     ziehEnde,
+    zuLoeschen,
+    loeschenBestaetigt,
+    loeschenAbbrechen,
   }
 }

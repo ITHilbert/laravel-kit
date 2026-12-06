@@ -49,6 +49,7 @@ export { KitTabs, KitTab, KitTabPanel, KitAccordion, KitAccordionItem }
 export { KitDialog, KitDialogClose, KitDialogTitle, KitDialogTrigger }
 export { KitTreeView, KitOrdnerAnsicht, KitExplorer }
 export type { KitExplorerKnoten, KitExplorerAktion, KitMenueEintrag } from './components/explorer/modell'
+export { istWurzel, KIT_EXPLORER_WURZEL_ID } from './components/explorer/modell'
 
 /** Alle Kit-Komponenten, Schlüssel = Tag-Name. */
 const komponenten = {

@@ -1,10 +1,14 @@
 <script setup lang="ts">
 // kit-ordner-ansicht: Inhalt eines Ordners als Liste (Spalten Name, Geändert, Typ) oder Kacheln mit Vorschaubild.
 // Zeigt nur an und meldet Aktionen über `aktion`; der übergebene Ordner bleibt unverändert.
-// Props: ordner, ansicht ('liste' | 'kacheln'), menue, standardMenue, v-model:auswahl.
+// Props: ordner, ansicht ('liste' | 'kacheln'), menue, standardMenue, v-model:auswahl,
+// loeschenBestaetigen (Lösch-Dialog), mitAnzahl (Anzahl der Dokumente an Ordnern); mitWurzel ohne Wirkung.
+// Touch: Tippen öffnet (wie Doppelklick), Menü-Knopf je Eintrag und Langdruck öffnen das Kontextmenü.
 import { computed, nextTick, ref, watch } from 'vue'
 import { useBedienung } from './bedienung'
-import { sortiert, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
+import { useLangdruck } from './langdruck'
+import { anzahlText, dokumentAnzahl, sortiert, zielErlaubt, type KitExplorerAktion, type KitExplorerKnoten, type KitMenueEintrag } from './modell'
+import KitExplorerLoeschen from './loeschen-dialog.vue'
 import KitExplorerMenue from './menue.vue'
 import { SYMBOL_DATEI, SYMBOL_ORDNER } from './symbole'
 
@@ -17,6 +21,10 @@ const props = withDefaults(
     menue?: KitMenueEintrag[]
     standardMenue?: string[]
     auswahl?: string
+    /** Nur im Baum wirksam; hier angenommen, damit kit-explorer es an beide Teile durchreichen kann. */
+    mitWurzel?: boolean
+    loeschenBestaetigen?: boolean
+    mitAnzahl?: boolean
   }>(),
   { ansicht: 'liste' },
 )
@@ -70,7 +78,10 @@ const b = useBedienung({
   // Ausgewählter Ordner ist das Ziel; bei einer Datei oder ohne Auswahl der angezeigte Ordner.
   einfuegeZiel: (k) => (k?.typ === 'ordner' ? k : props.ordner),
   fokussiere: (k) => void fokussiere(k),
+  loeschenBestaetigen: () => !!props.loeschenBestaetigen,
+  vorhanden: (id) => eintraege.value.some((k) => k.id === id),
 })
+const lang = useLangdruck()
 const { bearbeitet, neuerName, feldRef, feldEingabe, feldTaste, umbenennenBeenden, menueOffen, menueX, menueY, menuePunkte } = b
 
 function knotenVon(ziel: EventTarget | null): KitExplorerKnoten | undefined {
@@ -113,9 +124,42 @@ function taste(e: KeyboardEvent) {
   aktion()
 }
 
+/** Maus: Auswahl. Touch: Auswahl und öffnen wie beim Doppelklick (nicht nach einem Langdruck). */
 function klick(e: MouseEvent, k: KitExplorerKnoten) {
   waehle(k.id)
   ;(e.currentTarget as HTMLElement).focus()
+  if (lang.istTippen(e)) oeffnen(k)
+}
+
+/** Anzahl der Dokumente eines Eintrags (mitAnzahl, nur Ordner). */
+const dokumente = (k: KitExplorerKnoten) => (props.mitAnzahl ? dokumentAnzahl(k) : undefined)
+
+/** Menü eines Eintrags an einer Position (Menü-Knopf, Langdruck): wählt ihn aus, öffnet ihn nicht. */
+function menueAn(k: KitExplorerKnoten, x: number, y: number) {
+  const el = element(k.id)
+  if (!el) return
+  waehle(k.id)
+  el.focus()
+  b.menueOeffnenAn(x, y, k, el)
+}
+
+function knopfKlick(e: MouseEvent, k: KitExplorerKnoten) {
+  const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  menueAn(k, r.left, r.bottom)
+}
+
+function flaecheMenueAn(x: number, y: number) {
+  if (!wurzel.value) return
+  waehle(undefined)
+  wurzel.value.focus()
+  b.menueOeffnenAn(x, y, props.ordner, wurzel.value, true)
+}
+
+/** pointerdown: Langdruck auf einem Eintrag oder auf der freien Fläche. */
+function zeigerStart(e: PointerEvent) {
+  if (e.target instanceof HTMLInputElement) return lang.start(e, undefined)
+  const k = knotenVon(e.target)
+  lang.start(e, k ? (x, y) => menueAn(k, x, y) : flaecheMenueAn)
 }
 
 /** Klick auf die freie Fläche hebt die Auswahl auf. */
@@ -124,6 +168,10 @@ function flaecheKlick(e: MouseEvent) {
 }
 
 function rechtsklick(e: MouseEvent, k: KitExplorerKnoten) {
+  if (lang.kontextmenueErledigt()) {
+    e.preventDefault()
+    return
+  }
   waehle(k.id)
   const el = e.currentTarget as HTMLElement
   el.focus()
@@ -131,10 +179,9 @@ function rechtsklick(e: MouseEvent, k: KitExplorerKnoten) {
 }
 
 function flaecheRechtsklick(e: MouseEvent) {
-  if (!wurzel.value) return
-  waehle(undefined)
-  wurzel.value.focus()
-  b.menueOeffnen(e, props.ordner, wurzel.value, true)
+  e.preventDefault()
+  if (lang.kontextmenueErledigt()) return
+  flaecheMenueAn(e.clientX, e.clientY)
 }
 
 /** Ablegen auf der freien Fläche: in den angezeigten Ordner, außer der Eintrag liegt schon darin. */
@@ -155,6 +202,10 @@ function flaecheZiehen(e: DragEvent, ablegen: boolean) {
     @keydown="taste"
     @click="flaecheKlick"
     @contextmenu="flaecheRechtsklick"
+    @pointerdown="zeigerStart"
+    @pointermove="lang.bewegt"
+    @pointerup="lang.ende"
+    @pointercancel="lang.ende"
     @dragenter="flaecheZiehen($event, false)"
     @dragover="flaecheZiehen($event, false)"
     @drop="flaecheZiehen($event, true)"
@@ -209,8 +260,21 @@ function flaecheZiehen(e: DragEvent, ablegen: boolean) {
           @dblclick.stop
         />
         <span v-else class="kit-ordner-ansicht__name">{{ k.name }}</span>
+        <span v-if="dokumente(k) !== undefined" class="kit-ordner-ansicht__anzahl" role="img" :aria-label="anzahlText(dokumente(k)!)">{{ dokumente(k) }}</span>
         <span class="kit-ordner-ansicht__geaendert">{{ k.geaendert }}</span>
         <span class="kit-ordner-ansicht__art">{{ k.art ?? (k.typ === 'ordner' ? 'Dateiordner' : '') }}</span>
+        <button
+          type="button"
+          class="kit-explorer__menue-knopf"
+          tabindex="-1"
+          aria-haspopup="menu"
+          :aria-label="`Aktionen für ${k.name}`"
+          @pointerdown.stop
+          @click.stop="knopfKlick($event, k)"
+          @dblclick.stop
+        >
+          <span aria-hidden="true">⋮</span>
+        </button>
       </div>
     </div>
     <p v-else class="kit-ordner-ansicht__leer">Dieser Ordner ist leer.</p>
@@ -221,6 +285,12 @@ function flaecheZiehen(e: DragEvent, ablegen: boolean) {
       :punkte="menuePunkte"
       @waehle="b.menueWaehlen"
       @schliessen="b.menueSchliessen"
+    />
+    <KitExplorerLoeschen
+      v-if="props.loeschenBestaetigen"
+      :knoten="b.zuLoeschen.value"
+      @loeschen="b.loeschenBestaetigt"
+      @abbrechen="b.loeschenAbbrechen"
     />
   </div>
 </template>

@@ -470,6 +470,26 @@ Drei Komponenten für Datei- und Ordnerbäume, bedient wie der Windows Explorer:
 | `kit-ordner-ansicht` | `ordner` (dessen `kinder` werden gezeigt), `ansicht` (`liste` mit Spalten Name, Geändert, Typ oder `kacheln` mit großen Vorschaubildern; Standard `liste`), `menue`, `standardMenue`, `v-model:auswahl` | `aktion`, `update:auswahl` |
 | `kit-explorer` | `knoten`, `mitDateien` (für den Baum), `ansicht`, `menue`, `standardMenue`, `v-model:ordner` (id des geöffneten Ordners) | `aktion`, `update:ordner` |
 
+Zusätzlich haben alle drei (ab 1.16.0, Standard jeweils `false`, ohne sie bleibt das Verhalten wie in 1.15; `kit-explorer` reicht sie an beide Teile durch):
+
+| Prop | Wirkung |
+|---|---|
+| `mitWurzel` | Der Baum bekommt unter den Einträgen eine freie Fläche `.kit-tree-view__wurzel` für die oberste Ebene: Rechtsklick dort zeigt „Neuer Ordner“ und „Einfügen“; Einfügen und Ziehen auf die Fläche verschieben bzw. kopieren auf die oberste Ebene (die Fläche trägt beim Ziehen `is-drop`; Einträge, die schon oben liegen, senden nichts). In der Ordner-Ansicht ohne Wirkung. |
+| `loeschenBestaetigen` | Entf und „Löschen“ öffnen erst einen Dialog (`kit-dialog`, Inhalt `.kit-explorer-loeschen`): „„a.pdf“ wirklich löschen?“ bzw. „Ordner „…“ mit allem Inhalt wirklich löschen?“, Fokus auf „Abbrechen“. Erst „Löschen“ sendet `loeschen`; „Abbrechen“ und Escape senden nichts. Verschwindet der Eintrag aus `knoten`, während der Dialog offen ist, schließt er ohne Ereignis. |
+| `mitAnzahl` | Ordner zeigen die Anzahl ihrer Dokumente (`.kit-tree-view__anzahl` bzw. `.kit-ordner-ansicht__anzahl`, `aria-label` „2 Dokumente“ bzw. „1 Dokument“): das Feld `anzahl` am Knoten, sonst die Dateien direkt im Ordner (ohne Unterordner). Dateien zeigen keine Anzahl. |
+
+**Wurzel (oberste Ebene, `mitWurzel`):** Aktionen auf der freien Fläche melden als `knoten` bzw. `ziel` einen gedachten Ordner `{ id: '', name: '', typ: 'ordner', kinder: <alle Wurzeln> }`. Erkennen mit `istWurzel(knoten)` oder `knoten.id === KIT_EXPLORER_WURZEL_ID` (beide aus `vue3/index.ts`):
+
+```ts
+import { istWurzel } from '…/vue3/index'
+
+function ausfuehren(a: KitExplorerAktion) {
+  if (a.aktion === 'neuer-ordner') ordnerAnlegen(istWurzel(a.knoten) ? null : a.knoten.id)
+}
+```
+
+**Bedienung per Touch:** Jeder Eintrag hat einen Knopf „⋮“ (`.kit-explorer__menue-knopf`, `aria-label` „Aktionen für <Name>“), sichtbar nur auf Geräten ohne Hover (`@media (hover: none)`, Einträge dort mindestens 44px hoch); er öffnet dasselbe Menü wie ein Rechtsklick. Ein Langdruck (500 ms, Finger höchstens 10px bewegt) öffnet das Menü ebenso, auf der freien Fläche das Flächen-Menü. In der Ordner-Ansicht öffnet ein Tippen den Eintrag (`oeffnen` wie beim Doppelklick, im `kit-explorer` öffnet sich ein Ordner direkt); mit der Maus bleibt es bei Auswahl per Klick. Bis 640px Breite stehen Baum und Inhalt untereinander. Ziehen per Touch gibt es nicht; verschieben geht über „Ausschneiden“ und „Einfügen“ im Menü.
+
 Datenformat (`KitExplorerKnoten`, Typ aus `vue3/index.ts`):
 
 ```ts
@@ -481,6 +501,7 @@ interface KitExplorerKnoten {
   bild?: string         // URL einer Vorschau (img mit loading="lazy")
   geaendert?: string    // Anzeigetext, z. B. "09.08.2019 12:29"
   art?: string          // Anzeigetext, z. B. "PDF-Dokument"
+  anzahl?: number       // ab 1.16.0: Anzahl der Dokumente für mitAnzahl (ganze Zahl ≥ 0; fehlt oder ungültig = Dateien direkt im Ordner)
 }
 ```
 
@@ -514,9 +535,9 @@ Kontextmenü (Rechtsklick; `.kit-explorer-menue` mit `role="menu"`): Standardein
 />
 ```
 
-**Die Komponenten ändern keine Daten und rufen keinen Server auf.** Die Anwendung führt jede Aktion selbst aus, prüft dabei die Rechte (Policy) und lässt das Löschen bestätigen (z. B. mit `kit-dialog`); danach gibt sie den neuen Baum per Prop zurück. Auswahl und aufgeklappte Ordner bleiben erhalten, soweit ihre ids noch existieren.
+**Die Komponenten ändern keine Daten und rufen keinen Server auf.** Die Anwendung führt jede Aktion selbst aus, prüft dabei die Rechte (Policy) und lässt das Löschen bestätigen (eingebaut mit `loeschenBestaetigen`, sonst selbst, z. B. mit `kit-dialog`); danach gibt sie den neuen Baum per Prop zurück. Auswahl und aufgeklappte Ordner bleiben erhalten, soweit ihre ids noch existieren.
 
-Klassen: `kit-tree-view` (`__eintrag` mit `role="treeitem"`, `__pfeil`, `__symbol`, `__name`), `kit-ordner-ansicht` (`--kacheln`, `__kopf`, `__spalte`, `__liste`, `__eintrag`, `__symbol`, `__bild`, `__name`, `__geaendert`, `__art`, `__leer`), `kit-explorer` (`__baum`, `__inhalt`, `__umbenennen`), `kit-explorer-menue` (`__eintrag`). Zustände: `is-active` (ausgewählt), `is-open` (aufgeklappt), `is-cut` (ausgeschnitten), `is-drop` (Ziel beim Ziehen), `disabled` (gesperrter Menüeintrag). Symbole sind inline-SVG.
+Klassen: `kit-tree-view` (`__eintrag` mit `role="treeitem"`, `__pfeil`, `__symbol`, `__name`, `__anzahl`, `__wurzel`), `kit-ordner-ansicht` (`--kacheln`, `__kopf`, `__spalte`, `__liste`, `__eintrag`, `__symbol`, `__bild`, `__name`, `__anzahl`, `__geaendert`, `__art`, `__leer`), `kit-explorer` (`__baum`, `__inhalt`, `__umbenennen`, `__menue-knopf`), `kit-explorer-menue` (`__eintrag`), `kit-explorer-loeschen` (`__text`, `__knoepfe`, `__abbrechen`, `__loeschen`). Zustände: `is-active` (ausgewählt), `is-open` (aufgeklappt), `is-cut` (ausgeschnitten), `is-drop` (Ziel beim Ziehen), `disabled` (gesperrter Menüeintrag). Symbole sind inline-SVG.
 
 ### Hinweise
 
