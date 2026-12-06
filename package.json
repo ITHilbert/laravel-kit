@@ -8,7 +8,7 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "npm run test:js",
     "test:js": "vitest run --reporter=tap-flat",
     "typecheck": "vue-tsc --noEmit -p tsconfig.typecheck.json"
   },
