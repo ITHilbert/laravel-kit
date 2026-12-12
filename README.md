@@ -186,6 +186,15 @@ Pfad relativ zur Build-Datei auf `vendor/ithilbert/laravel-kit/js/mail-schutz.js
 
 `MailSchutz::html($html)` ersetzt jeden `<a href="mailto:…">` und jede frei im Text stehende Adresse durch die geschützte Ausgabe. Linktext, der die Adresse enthält, setzt erst das Skript; anderer Linktext bleibt. Adressen in Attributen anderer Elemente, in `<script>`, `<style>`, `<textarea>` und Kommentaren bleiben unverändert; HTML ohne Adresse kommt unverändert zurück. Die Kodierung allein: `MailSchutz::kodieren($adresse)`.
 
+**Modus `sichtbar` (Impressum, Datenschutz, ab 1.18):** Im Impressum muss die E-Mail-Adresse auch ohne JavaScript lesbar sein (§ 5 Abs. 1 Nr. 2 DDG); ein Kontaktformular ersetzt sie nicht. Dafür gibt es den Modus `sichtbar`:
+
+```blade
+<x-kit::mail-schutz adresse="info@example.org" modus="sichtbar" />
+{!! \ITHilbert\LaravelKit\Kit\MailSchutz::html($html, 'sichtbar') !!}
+```
+
+Die Ausgabe ist ein `<span data-kit-mail="…">`, dessen Inhalt die Adresse als numerische HTML-Entities ist (abwechselnd dezimal und hex, z. B. `&#105;&#x6e;&#102;…`). Der Browser zeigt sie ohne JavaScript als Text an, man kann sie kopieren. Das Skript macht daraus den `mailto:`-Link. Es gibt keinen Fallback-Link und keinen Hinweis. `text` und ein abweichender mailto-Linktext werden ignoriert, damit die Adresse sichtbar bleibt, `betreff` wirkt. Die Kodierung allein: `MailSchutz::entities($adresse)`. Das ist nur ein Teilschutz: Crawler, die Entities dekodieren, lesen die Adresse. Kopf, Fuß, Fähnchen und Kontaktseite bleiben beim Standardmodus `link` (ohne `modus`; ein unbekannter Wert gilt ebenfalls als `link`).
+
 **Kontakt-Leiste:** `LARAVELKIT_KONTAKT_MAIL_SCHUTZ=true` gibt den E-Mail-Link der Leiste geschützt aus (Fallback wie oben; ohne Fallback-Ziel ein Link ohne `href` mit dem Hinweis). Das Skript zeigt danach die Adresse in der Fahne, `aria-label` lautet „E-Mail an <adresse>“. Die Leiste selbst enthält weiterhin kein Script, `<x-kit::mail-schutz-skript />` gehört ins Layout.
 
 Config `laravelkit.mail_schutz`:

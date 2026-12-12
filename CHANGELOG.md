@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.18.0 – 2026-12-12
+### E-Mail-Schutz
+- Neu: Modus `sichtbar` für `<x-kit::mail-schutz modus="sichtbar" />` und `MailSchutz::html($html, 'sichtbar')`: Die Adresse steht als numerische HTML-Entities im HTML und ist ohne JavaScript lesbar (Impressum, § 5 DDG); das Skript macht nur den `mailto:`-Link. Kein Fallback-Link, `text` wird ignoriert. `MailSchutz::entities($adresse)` liefert die Kodierung allein. Ohne `modus` bleibt alles wie in 1.17.0 (#3252).
+
 ## 1.17.0 – 2026-12-12
 ### E-Mail-Schutz
 - Neu: `<x-kit::mail-schutz adresse="…" />` (Props `text`, `betreff`, `fallback-url`) gibt einen Link ohne die Adresse im HTML aus (`data-kit-mail`, XOR-Kodierung mit zufälligem Schlüssel); ohne JavaScript Link „Kontaktformular“ (Prop, Config `laravelkit.mail_schutz.fallback_url` / Env `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL`, Route `kontakt`) oder Hinweis-`<span>`. Sprachdatei `laravelkit::mail_schutz` (de/en) (#3229).
