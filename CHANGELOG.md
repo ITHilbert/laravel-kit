@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.17.0 – 2026-12-12
+### E-Mail-Schutz
+- Neu: `<x-kit::mail-schutz adresse="…" />` (Props `text`, `betreff`, `fallback-url`) gibt einen Link ohne die Adresse im HTML aus (`data-kit-mail`, XOR-Kodierung mit zufälligem Schlüssel); ohne JavaScript Link „Kontaktformular“ (Prop, Config `laravelkit.mail_schutz.fallback_url` / Env `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL`, Route `kontakt`) oder Hinweis-`<span>`. Sprachdatei `laravelkit::mail_schutz` (de/en) (#3229).
+- Neu: `js/mail-schutz.js` (klassisches Skript, unter 2 KB, ohne Abhängigkeiten) macht im Browser den `mailto:`-Link daraus; `window.kitMailSchutz.init(element)` für nachgeladene Inhalte. Einbinden per `<x-kit::mail-schutz-skript />` (Route `GET /_kit/mail-schutz.js`, Name `laravelkit.mail-schutz`, ohne Session, Version per Inhalts-Hash; abschaltbar mit `LARAVELKIT_MAIL_SCHUTZ_ROUTE=false`) oder per Import im Build; CSP `script-src 'self'` reicht.
+- Neu: `ITHilbert\LaravelKit\Kit\MailSchutz::html($html)` schützt mailto-Links und freie Adressen in fertigem HTML (Impressum), `MailSchutz::kodieren($adresse)` die Kodierung allein.
+- Neu: Kontakt-Leiste mit `laravelkit.kontakt_leiste.mail_schutz` (Env `LARAVELKIT_KONTAKT_MAIL_SCHUTZ`, Standard `false`) gibt den E-Mail-Link geschützt aus; mit Standard bleibt die Ausgabe unverändert.
+
 ## 1.16.0 – 2026-12-06
 ### Explorer
 - Neu: Bedienung per Touch in `kit-tree-view` und `kit-ordner-ansicht`: Knopf „⋮“ je Eintrag (`.kit-explorer__menue-knopf`, sichtbar nur bei `@media (hover: none)`, Einträge dort mindestens 44px hoch) und Langdruck (500 ms) öffnen das Kontextmenü; in der Ordner-Ansicht öffnet ein Tippen den Eintrag wie ein Doppelklick. Bis 640px Breite stellt `kit-explorer` Baum und Inhalt untereinander dar.
