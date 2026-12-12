@@ -7,6 +7,7 @@ namespace ITHilbert\LaravelKit\Tests\Feature\KitComponents;
 use DOMDocument;
 use DOMXPath;
 use Illuminate\Support\Facades\Blade;
+use ITHilbert\LaravelKit\Tests\MailSchutzPruefung;
 use ITHilbert\LaravelKit\Tests\TestCase;
 
 /**
@@ -15,6 +16,8 @@ use ITHilbert\LaravelKit\Tests\TestCase;
  */
 final class KontaktLeisteTest extends TestCase
 {
+    use MailSchutzPruefung;
+
     private const VOLL = [
         'aktiv' => true,
         'telefon' => '+49 4344 3899378',
@@ -344,5 +347,38 @@ final class KontaktLeisteTest extends TestCase
         $this->assertSame('https://wa.me/4943443899378?text='.rawurlencode('Grüße & Fragen? #eins'), $href);
         $this->assertSame(1, substr_count($href, '?'));
         $this->assertSame(0, substr_count($href, '#'));
+    }
+
+    // AK9 (Spec mail-schutz)
+    public function test_mail_schutz_an_gibt_email_link_ohne_klartext_aus(): void
+    {
+        config(['laravelkit.mail_schutz.fallback_url' => '/kontakt']);
+
+        $html = $this->leiste(['mail_schutz' => true]);
+
+        $this->assertFalse(self::enthaeltAdresse($html, 'info@example.com'), $html);
+        $this->assertFalse($this->hatFremdeQuelle($html), 'weiterhin kein script');
+        $links = $this->links($html);
+        $this->assertCount(3, $links, 'Aufbau der Leiste bleibt');
+        $this->assertSame(3, substr_count($html, '<svg'));
+        $mail = $links[1];
+        $this->assertSame('info@example.com', self::dekodieren($mail->getAttribute('data-kit-mail')));
+        $this->assertSame('/kontakt', parse_url($mail->getAttribute('href'), PHP_URL_PATH), 'Fallback nach AK5');
+        $this->assertStringContainsString('{adresse}', $mail->getAttribute('data-kit-mail-aria'));
+        $this->assertStringNotContainsString('{adresse}', $mail->getAttribute('aria-label'));
+        $this->assertSame(1, $mail->getElementsByTagName('svg')->length, 'Symbol bleibt im Link');
+        $this->assertSame(1, (new DOMXPath($mail->ownerDocument))->query('.//*[@data-kit-mail-text]', $mail)->length, 'Platz für die Adresse in der Fahne');
+    }
+
+    // AK9 (Spec mail-schutz)
+    public function test_mail_schutz_standard_aus_laesst_leiste_unveraendert(): void
+    {
+        $this->assertFalse(config('laravelkit.kontakt_leiste.mail_schutz'), 'Standard false in der Config');
+
+        $ohne = $this->leiste();
+
+        $this->assertSame($ohne, $this->leiste(['mail_schutz' => false]));
+        $this->assertSame('mailto:info@example.com', $this->links($ohne)[1]->getAttribute('href'));
+        $this->assertStringNotContainsString('data-kit-mail', $ohne);
     }
 }

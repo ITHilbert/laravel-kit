@@ -71,7 +71,8 @@ return [
     |
     | Feste Leiste mit Telefon, E-Mail und WhatsApp. Leere Werte lassen den
     | jeweiligen Link entfallen; ohne jeden Kontaktweg gibt es keine Ausgabe.
-    | whatsapp leer = telefon.
+    | whatsapp leer = telefon. mail_schutz = true gibt den E-Mail-Link
+    | geschützt aus (siehe mail_schutz unten, Skript im Layout nötig).
     |
     */
     'kontakt_leiste' => [
@@ -81,6 +82,22 @@ return [
         'email' => env('LARAVELKIT_KONTAKT_EMAIL'),
         'whatsapp' => env('LARAVELKIT_KONTAKT_WHATSAPP'),
         'whatsapp_text' => env('LARAVELKIT_KONTAKT_WHATSAPP_TEXT'),
+        'mail_schutz' => filter_var(env('LARAVELKIT_KONTAKT_MAIL_SCHUTZ', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | E-Mail-Schutz (<x-kit::mail-schutz />, <x-kit::mail-schutz-skript />)
+    |--------------------------------------------------------------------------
+    |
+    | route: Paket-Route GET /_kit/mail-schutz.js für das Skript (aus = Skript
+    | selbst im Build importieren). fallback_url: Ziel ohne JavaScript; leer =
+    | benannte Route `kontakt`, sonst ein Hinweis statt Link.
+    |
+    */
+    'mail_schutz' => [
+        'route' => filter_var(env('LARAVELKIT_MAIL_SCHUTZ_ROUTE', true), FILTER_VALIDATE_BOOLEAN),
+        'fallback_url' => env('LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL'),
     ],
 
     'breadcrumb' => [

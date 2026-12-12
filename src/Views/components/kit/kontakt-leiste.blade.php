@@ -11,6 +11,9 @@
     $whatsappUrl = $whatsappZiffern !== ''
         ? 'https://wa.me/'.$whatsappZiffern.($whatsappText !== '' ? '?text='.rawurlencode($whatsappText) : '')
         : '';
+    $mailSchutz = ($cfg['mail_schutz'] ?? false) && \ITHilbert\LaravelKit\Kit\MailSchutz::istAdresse($email);
+    $mailZiel = $mailSchutz ? \ITHilbert\LaravelKit\Kit\MailSchutz::fallbackUrl() : null;
+    $mailFallback = $mailZiel !== null ? __('laravelkit::mail_schutz.kontaktformular') : __('laravelkit::mail_schutz.hinweis');
     $zeigen = ($cfg['aktiv'] ?? true) && ($telefonZiffern !== '' || $email !== '' || $whatsappUrl !== '');
 @endphp
 @if ($zeigen)
@@ -53,7 +56,14 @@ body{padding-bottom:0!important}
         <span class="lang">{{ $anzeige }}</span>
     </a>
 @endif
-@if ($email !== '')
+@if ($mailSchutz)
+    {{-- Spec mail-schutz AK9: Adresse kodiert, js/mail-schutz.js setzt sie in die Fahne; ohne Fallback-Ziel ein Platzhalter-Link ohne href. --}}
+    <a @if ($mailZiel !== null) href="{{ $mailZiel }}" @endif data-kit-mail="{{ \ITHilbert\LaravelKit\Kit\MailSchutz::kodieren($email) }}" data-kit-mail-aria="E-Mail an {adresse}" aria-label="E-Mail: {{ $mailFallback }}">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        <span class="kurz">E-Mail</span>
+        <span class="lang" data-kit-mail-text>{{ $mailFallback }}</span>
+    </a>
+@elseif ($email !== '')
     <a href="mailto:{{ $email }}" aria-label="E-Mail an {{ $email }}">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
         <span class="kurz">E-Mail</span>

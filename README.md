@@ -100,7 +100,7 @@ Die Skripte binden die Kern-Templates über `data-`-Attribute:
   - Theme `bootstrap5`: `input-text`, `input-email`, `input-password`, `input-date`, `input-number`, `input-euro`, `text-area` und `combobox` erzeugen mit `label="Text"` davor ein `<label for="<feld-id>" class="form-label">` (über `kit::label`, Text escaped, leer = kein Label). `for` zeigt auf die id des Feldes; die `combobox` bekommt mit `label` ohne `id` die id aus dem Namen.
   - `input-file`: `accept`, `multiple` und `required` gehen an das `<input>`. Ein Wert wird nie vorbelegt.
 - Tabs: `tabs-header`, `tab-header`, `tabs-body`, `tab-body`
-- Sonstiges: `breadcrumb`, `show-euro`, `show-date`, `kontakt-leiste` (eigener Abschnitt „Kontakt-Leiste“)
+- Sonstiges: `breadcrumb`, `show-euro`, `show-date`, `kontakt-leiste` (eigener Abschnitt „Kontakt-Leiste“), `mail-schutz` und `mail-schutz-skript` (Abschnitt „E-Mail-Schutz“)
 
 Fehlt ein Pflicht-Attribut, das die Vue-Komponente mit Default hat (z. B. `button-save` ohne Text), gilt derselbe Default.
 
@@ -124,6 +124,7 @@ Config `laravelkit.kontakt_leiste` (leere Werte lassen den Link entfallen, ohne 
 | `email` | `LARAVELKIT_KONTAKT_EMAIL` | Adresse |
 | `whatsapp` | `LARAVELKIT_KONTAKT_WHATSAPP` | eigene Nummer für WhatsApp; leer = `telefon` |
 | `whatsapp_text` | `LARAVELKIT_KONTAKT_WHATSAPP_TEXT` | vorbelegter Nachrichtentext, wird URL-kodiert |
+| `mail_schutz` | `LARAVELKIT_KONTAKT_MAIL_SCHUTZ` | Standard `false`; `true` = E-Mail-Link geschützt (Abschnitt „E-Mail-Schutz“) |
 
 Farben, Rahmen, Schrift und Abstand lassen sich über CSS-Variablen am Element `.kontakt-leiste` anpassen, ohne das Paket-CSS zu überschreiben:
 
@@ -146,6 +147,57 @@ Hinweise:
 - Unter 768 px bekommt `body` unten Innenabstand in Leistenhöhe; im Druck ist die Leiste ausgeblendet.
 - Der WhatsApp-Link ruft beim Klick `wa.me` (Meta) auf, dabei werden Daten an Meta übertragen. Die Datenschutzerklärung des Projekts muss WhatsApp nennen.
 - Vor dem Livegang `https://wa.me/<nummer>` am Handy öffnen; der Chat muss mit der eingetragenen Nummer erscheinen. Ein WhatsApp-Business-Konto wird empfohlen.
+
+### E-Mail-Schutz
+
+Sichtbare E-Mail-Adressen vor Adress-Sammlern schützen: Der Server schreibt die Adresse nur kodiert ins HTML (`data-kit-mail`), das Skript `js/mail-schutz.js` macht im Browser daraus einen `mailto:`-Link mit der Adresse als Text. Ohne JavaScript zeigt das Element einen Link zum Kontaktformular bzw. einen Hinweis.
+
+```blade
+<x-kit::mail-schutz adresse="info@example.org" />
+<x-kit::mail-schutz adresse="info@example.org" text="Schreiben Sie uns" betreff="Anfrage Website" class="link" />
+<x-kit::mail-schutz adresse="info@example.org" fallback-url="/kontakt" />
+```
+
+- Props: `adresse` (Pflicht; leer oder ohne `@` = keine Ausgabe), `text` (eigener Linktext; enthält er die Adresse, wird er ignoriert), `betreff` (wird im Browser als `?subject=` angehängt), `fallback-url`. Weitere Attribute (`class`, `id`, `data-*`) landen am Element.
+- Ohne JavaScript: Link „Kontaktformular“ (`laravelkit::mail_schutz.kontaktformular`) auf das erste vorhandene Ziel aus Prop `fallback-url`, Config `laravelkit.mail_schutz.fallback_url`, benannte Route `kontakt`. Gibt es keines, ein `<span>` mit dem Hinweis „E-Mail-Adresse wird mit JavaScript angezeigt“ (`laravelkit::mail_schutz.hinweis`), kein toter Link.
+- Die Komponente gibt nie ein `<script>` aus.
+
+**Skript einbinden** (einmal je Seite, z. B. im Layout vor `</body>`; doppelt eingebunden steht es nur einmal im Quelltext):
+
+```blade
+<x-kit::mail-schutz-skript />
+```
+
+Das ergibt `<script src="/_kit/mail-schutz.js?v=<hash>" defer></script>`: Route `laravelkit.mail-schutz` des Pakets (ohne Middleware-Gruppe `web`, also ohne Session-Cookie), gleiche Domain, kein Inline-Code. Mit einer Content-Security-Policy reicht `script-src 'self'`, ein `nonce` ist nicht nötig. Die Version in der URL ist der Hash des Inhalts; nach einem Update lädt der Browser die neue Datei.
+
+**Alternativ im Build** (Route dann per `LARAVELKIT_MAIL_SCHUTZ_ROUTE=false` abschaltbar):
+
+```js
+import '../../vendor/ithilbert/laravel-kit/js/mail-schutz.js'
+```
+
+Pfad relativ zur Build-Datei auf `vendor/ithilbert/laravel-kit/js/mail-schutz.js`. Das Skript ist klassisch (kein `export`), unter 2 KB, ohne Abhängigkeiten und wartet bei Bedarf auf `DOMContentLoaded`. Nachgeladene Inhalte (Vue, Livewire) dekodiert `window.kitMailSchutz.init(element)`.
+
+**Fertiges HTML, z. B. das Impressum aus consentLaw:**
+
+```blade
+{!! \ITHilbert\LaravelKit\Kit\MailSchutz::html($html) !!}
+```
+
+`MailSchutz::html($html)` ersetzt jeden `<a href="mailto:…">` und jede frei im Text stehende Adresse durch die geschützte Ausgabe. Linktext, der die Adresse enthält, setzt erst das Skript; anderer Linktext bleibt. Adressen in Attributen anderer Elemente, in `<script>`, `<style>`, `<textarea>` und Kommentaren bleiben unverändert; HTML ohne Adresse kommt unverändert zurück. Die Kodierung allein: `MailSchutz::kodieren($adresse)`.
+
+**Kontakt-Leiste:** `LARAVELKIT_KONTAKT_MAIL_SCHUTZ=true` gibt den E-Mail-Link der Leiste geschützt aus (Fallback wie oben; ohne Fallback-Ziel ein Link ohne `href` mit dem Hinweis). Das Skript zeigt danach die Adresse in der Fahne, `aria-label` lautet „E-Mail an <adresse>“. Die Leiste selbst enthält weiterhin kein Script, `<x-kit::mail-schutz-skript />` gehört ins Layout.
+
+Config `laravelkit.mail_schutz`:
+
+| Schlüssel | Env | Bedeutung |
+|---|---|---|
+| `route` | `LARAVELKIT_MAIL_SCHUTZ_ROUTE` | Standard `true`: Route `GET /_kit/mail-schutz.js` |
+| `fallback_url` | `LARAVELKIT_MAIL_SCHUTZ_FALLBACK_URL` | Ziel ohne JavaScript; leer = Route `kontakt`, sonst Hinweis |
+
+Markup-Vertrag zwischen Server und Skript: `data-kit-mail` (Kodierung: zwei Hex-Zeichen Schlüssel 1–255, dann je UTF-8-Byte der Adresse XOR Schlüssel als zwei Hex-Zeichen), `data-kit-mail-anzeige` (eigener Text), `data-kit-mail-betreff` (Betreff), `data-kit-mail-aria` (Vorlage für `aria-label` mit `{adresse}`), innen `[data-kit-mail-text]` (nur dessen Text wird ersetzt, sonst der ganze Linktext). Nach dem Dekodieren entfernt das Skript diese Attribute.
+
+Grenze: Crawler, die JavaScript ausführen, sehen die Adresse wie ein Mensch. Der Schutz deckt die üblichen Sammler ab, die nur das HTML lesen.
 
 ### Beispiel
 
