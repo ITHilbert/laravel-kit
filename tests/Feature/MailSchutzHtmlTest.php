@@ -97,4 +97,67 @@ final class MailSchutzHtmlTest extends TestCase
 
         $this->assertSame($eingabe, MailSchutz::html($eingabe));
     }
+
+    // --- Erweiterung #3252: Modus „sichtbar“ ---
+
+    /** Spec mail-schutz, Abschnitt „Entities-Kodierung“ (Prüfvektor). */
+    private const ENTITIES = '&#105;&#x6e;&#102;&#x6f;&#64;&#x65;&#120;&#x61;&#109;&#x70;&#108;&#x65;&#46;&#x6f;&#114;&#x67;';
+
+    /** @return list<string> roher Inhalt jedes Elements mit data-kit-mail */
+    private function rohInhalte(string $html): array
+    {
+        preg_match_all('~<(span|a)\b[^>]*\bdata-kit-mail="[^"]*"[^>]*>(.*?)</\1>~s', $html, $m);
+
+        return $m[2];
+    }
+
+    private function ohneKlartext(string $html, string ...$adressen): void
+    {
+        foreach ($adressen as $adresse) {
+            $this->assertStringNotContainsStringIgnoringCase($adresse, $html);
+        }
+        $this->assertStringNotContainsString('mailto:', $html);
+    }
+
+    // AK16
+    public function test_sichtbar_mailto_link_mit_anderem_text_zeigt_adresse_und_behaelt_class(): void
+    {
+        $html = MailSchutz::html('<p>Kontakt: <a href="mailto:info@example.org" class="mail-link">Schreiben Sie uns</a></p>', 'sichtbar');
+
+        $this->ohneKlartext($html, 'info@example.org');
+        $this->assertStringNotContainsString('Schreiben Sie uns', $html);
+        $this->assertSame([self::ENTITIES], $this->rohInhalte($html));
+        $this->assertSame(['info@example.org'], $this->adressen($html));
+        $this->assertMatchesRegularExpression('~<span\b[^>]*class="mail-link"[^>]*data-kit-mail=|<span\b[^>]*data-kit-mail=[^>]*class="mail-link"~', $html);
+        $this->assertStringContainsString('Kontakt:', $html);
+    }
+
+    // AK16
+    public function test_sichtbar_freie_adressen_und_link_mit_adresse(): void
+    {
+        $eingabe = '<p>Schreiben Sie an info@example.org oder presse@example.org.</p>'
+            .'<p><a href="mailto:info@example.org">info@example.org</a></p>';
+
+        $html = MailSchutz::html($eingabe, 'sichtbar');
+
+        $this->ohneKlartext($html, 'info@example.org', 'presse@example.org');
+        $this->assertSame(['info@example.org', 'presse@example.org', 'info@example.org'], $this->adressen($html));
+        $inhalte = array_map(static fn (string $i): string => html_entity_decode($i, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $this->rohInhalte($html));
+        $this->assertSame(['info@example.org', 'presse@example.org', 'info@example.org'], $inhalte);
+        $this->assertSame(self::ENTITIES, $this->rohInhalte($html)[0]);
+        $this->assertStringNotContainsString('href', $html);
+    }
+
+    // AK16 (ohne zweites Argument wie bisher: anderer Linktext bleibt, kein Entities-Inhalt)
+    public function test_ohne_modus_bleibt_bisherige_ausgabe(): void
+    {
+        $sichtbar = MailSchutz::html('<a href="mailto:info@example.org">Schreiben Sie uns</a>', 'sichtbar');
+        $this->assertStringNotContainsString('Schreiben Sie uns', $sichtbar, 'Gegenprobe: Modus greift');
+
+        $html = MailSchutz::html('<a href="mailto:info@example.org">Schreiben Sie uns</a>');
+
+        $this->assertStringContainsString('Schreiben Sie uns', $html);
+        $this->assertStringNotContainsString(self::ENTITIES, $html);
+        $this->assertSame(['info@example.org'], $this->adressen($html));
+    }
 }

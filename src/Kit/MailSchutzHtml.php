@@ -20,18 +20,18 @@ final class MailSchutzHtml
         .'|(?<tag><[^>]*>)'
         .'|(?<text>[^<]+)~isu';
 
-    public static function schuetzen(string $html): string
+    public static function schuetzen(string $html, string $modus = 'link'): string
     {
         if (preg_match('~'.self::ADRESSE.'~u', $html) !== 1) {
             return $html;
         }
 
-        $ergebnis = preg_replace_callback(self::STUECKE, static function (array $m): string {
+        $ergebnis = preg_replace_callback(self::STUECKE, static function (array $m) use ($modus): string {
             if (($m['link'] ?? '') !== '') {
-                return self::link($m);
+                return self::link($m, $modus);
             }
             if (($m['text'] ?? '') !== '') {
-                return self::text($m['text']);
+                return self::text($m['text'], $modus);
             }
 
             return $m[0];
@@ -41,11 +41,11 @@ final class MailSchutzHtml
     }
 
     /** Freie Adressen in einem Textknoten. */
-    private static function text(string $text): string
+    private static function text(string $text, string $modus): string
     {
         return preg_replace_callback(
             '~'.self::ADRESSE.'~u',
-            static fn (array $m): string => MailSchutz::element(self::dekodiert($m[0])) ?: $m[0],
+            static fn (array $m): string => MailSchutz::element(self::dekodiert($m[0]), modus: $modus) ?: $m[0],
             $text,
         ) ?? $text;
     }
@@ -55,12 +55,12 @@ final class MailSchutzHtml
      *
      * @param  array<int|string, string>  $m  Treffer aus STUECKE
      */
-    private static function link(array $m): string
+    private static function link(array $m, string $modus): string
     {
         $werte = self::attribute($m['attr']);
         $href = ltrim(self::dekodiert(is_string($werte['href'] ?? null) ? $werte['href'] : ''));
         if (stripos($href, 'mailto:') !== 0) {
-            return $m['auf'].self::schuetzen($m['inhalt']).$m['zu'];
+            return $m['auf'].self::schuetzen($m['inhalt'], $modus).$m['zu'];
         }
 
         [$adresse, $abfrage] = array_pad(explode('?', substr($href, 7), 2), 2, '');
@@ -74,7 +74,7 @@ final class MailSchutzHtml
 
         unset($werte['href']);
 
-        return MailSchutz::element($adresse, $linktext, $betreff, null, new ComponentAttributeBag($werte));
+        return MailSchutz::element($adresse, $linktext, $betreff, null, new ComponentAttributeBag($werte), $modus);
     }
 
     /**
