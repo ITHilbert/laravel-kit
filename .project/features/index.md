@@ -1,5 +1,4 @@
 ## In Arbeit
-- [mail-schutz](mail-schutz/spec.md) — #3229 `<x-kit::mail-schutz>`: E-Mail-Adresse kodiert ausliefern, Skript macht den mailto-Link, Fallback Kontaktformular; `MailSchutz::html`, Option Kontakt-Leiste
 - [vue3-kern-grundlage](vue3-kern-grundlage/spec.md) — Vue-3-Kern: Ordner `vue3/`, Basis-CSS, Themes, Dialog, Tabs, Accordion auf Reka UI (Host-Entscheidung 0013)
 - [timestop](timestop/spec.md) — #93 TimeStop speichert die Startzeit als Zahl (Laravel 13, `serializable_classes = false`)
 - [hbutton-svg](hbutton-svg/spec.md) — #1795 HButton gibt Inline-SVG statt Font-Awesome-Icons aus, aria-label ohne Text
@@ -9,6 +8,7 @@
 ## Geplant
 
 ## Fertig
+- [mail-schutz](mail-schutz/spec.md) — #3229 `<x-kit::mail-schutz>`: E-Mail-Adresse kodiert ausliefern, Skript macht den mailto-Link, Fallback Kontaktformular; `MailSchutz::html`, Option Kontakt-Leiste — gemergt 2026-12-12 (1.17.0)
 - [explorer](explorer/spec.md) — #2959 `kit-tree-view`, `kit-ordner-ansicht`, `kit-explorer`: Baum und Ordnerinhalt wie im Windows Explorer (Menü, F2, Entf, Strg+X/C/V, Drag & Drop), Aktionen als Ereignis — gemergt 2026-12-06 (1.15.0)
 - [kontakt-leiste](kontakt-leiste/spec.md) — `<x-kit::kontakt-leiste />`: Telefon, E-Mail, WhatsApp als Fähnchen bzw. mobile Leiste, Farben per CSS-Variablen im Projekt — gemergt 2026-11-22
 - [backup-seeders-only-tables](backup-seeders-only-tables/spec.md) — #1780 `backup_seeders.only_tables` (Positivliste) und keine doppelten call-Zeilen im DatabaseSeeder — gemergt 2026-11-20
