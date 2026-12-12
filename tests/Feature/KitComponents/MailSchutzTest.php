@@ -232,4 +232,99 @@ final class MailSchutzTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/\.style\b|setAttribute\(\s*[\'"]style/', $inhalt, 'keine Inline-Styles');
         $this->assertStringContainsString('kitMailSchutz', $inhalt);
     }
+
+    // --- Erweiterung #3252: Modus „sichtbar“ ---
+
+    /** Spec mail-schutz, Abschnitt „Entities-Kodierung“ (Prüfvektor). */
+    private const ENTITIES = '&#105;&#x6e;&#102;&#x6f;&#64;&#x65;&#120;&#x61;&#109;&#x70;&#108;&#x65;&#46;&#x6f;&#114;&#x67;';
+
+    /** Roher Inhalt des einzigen Elements mit data-kit-mail (zwischen Start- und End-Tag). */
+    private function rohInhalt(string $html): string
+    {
+        $this->assertSame(1, preg_match('~<(span|a)\b[^>]*\bdata-kit-mail="[^"]*"[^>]*>(.*?)</\1>~s', $html, $m), $html);
+
+        return $m[2];
+    }
+
+    /** @return array<string, array{0: string, 1: bool, 2: bool}> prop, config, route */
+    public static function fallbackVorhanden(): array
+    {
+        return [
+            'ohne Fallback' => ['', false, false],
+            'Route kontakt' => ['', false, true],
+            'Config' => ['', true, false],
+            'Prop fallback-url' => ['fallback-url="/prop"', false, false],
+        ];
+    }
+
+    // AK12
+    #[DataProvider('fallbackVorhanden')]
+    public function test_sichtbar_span_mit_entities_ohne_link_und_ohne_fallback(string $prop, bool $config, bool $route): void
+    {
+        if ($config) {
+            config(['laravelkit.mail_schutz.fallback_url' => '/aus-config']);
+        }
+        if ($route) {
+            Route::get('/kontakt', static fn () => '')->name('kontakt');
+            Route::getRoutes()->refreshNameLookups();
+        }
+
+        $html = Blade::render('<x-kit::mail-schutz adresse="info@example.org" modus="sichtbar" '.$prop.' />');
+
+        $el = $this->element($html);
+        $this->assertSame('span', $el->tagName);
+        $this->assertSame(self::ADRESSE, self::dekodieren($el->getAttribute('data-kit-mail')));
+        $this->assertSame(self::ENTITIES, $this->rohInhalt($html));
+        foreach ([self::ADRESSE, 'info%40example.org', 'mailto:', 'href'] as $verboten) {
+            $this->assertStringNotContainsStringIgnoringCase($verboten, $html);
+        }
+        $this->assertSame(1, substr_count(html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'), self::ADRESSE));
+        $this->assertSame(self::ADRESSE, $el->textContent, 'Inhalt ist nur die Adresse, kein Hinweis oder Fallback-Text');
+    }
+
+    // AK14 (PHP-Seite: Betreff ans Skript, text ignoriert)
+    public function test_sichtbar_betreff_im_attribut_text_wird_ignoriert(): void
+    {
+        $html = Blade::render('<x-kit::mail-schutz adresse="info@example.org" modus="sichtbar" text="Schreiben Sie uns" betreff="Anfrage Website" />');
+
+        $el = $this->element($html);
+        $this->assertSame('Anfrage Website', $el->getAttribute('data-kit-mail-betreff'));
+        $this->assertFalse($el->hasAttribute('data-kit-mail-anzeige'));
+        $this->assertStringNotContainsString('Schreiben Sie uns', $html);
+        $this->assertSame(self::ENTITIES, $this->rohInhalt($html));
+    }
+
+    /** @return array<string, array{0: string}> */
+    public static function modusWieBisher(): array
+    {
+        return ['link' => ['modus="link"'], 'unbekannt' => ['modus="quatsch"'], 'leer' => ['modus=""']];
+    }
+
+    // AK15
+    #[DataProvider('modusWieBisher')]
+    public function test_modus_link_oder_unbekannt_gibt_aus_wie_bisher(string $modus): void
+    {
+        Route::get('/kontakt', static fn () => '')->name('kontakt');
+        Route::getRoutes()->refreshNameLookups();
+        $ohneSchluessel = static fn (string $html): string => (string) preg_replace('/data-kit-mail="[0-9a-f]+"/', 'data-kit-mail=""', $html);
+        $bisher = $ohneSchluessel(Blade::render('<x-kit::mail-schutz adresse="info@example.org" class="k" />'));
+        $this->assertStringContainsString('/kontakt', $bisher, 'Gegenprobe: Fallback-Link wie bisher');
+        $this->assertNotSame($bisher, $ohneSchluessel(Blade::render('<x-kit::mail-schutz adresse="info@example.org" class="k" modus="sichtbar" />')), 'Gegenprobe: sichtbar weicht ab');
+
+        $html = Blade::render('<x-kit::mail-schutz adresse="info@example.org" class="k" '.$modus.' />');
+
+        $this->assertSame($bisher, $ohneSchluessel($html));
+    }
+
+    // Randfall 7
+    public function test_sichtbar_umlaut_adresse_als_codepunkt_entitaet(): void
+    {
+        $html = Blade::render('<x-kit::mail-schutz adresse="müller@beispiel.de" modus="sichtbar" />');
+
+        $inhalt = $this->rohInhalt($html);
+        $this->assertMatchesRegularExpression('/&#252;|&#xfc;/i', $inhalt);
+        $this->assertStringNotContainsString('ü', $html);
+        $this->assertStringNotContainsString('müller@beispiel.de', $html);
+        $this->assertSame('müller@beispiel.de', html_entity_decode($inhalt, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+    }
 }

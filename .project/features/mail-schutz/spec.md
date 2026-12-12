@@ -45,4 +45,27 @@ Freigabe: selbst freigegeben (automode 2026-12-12, Inhalt aus Task #3229)
 - Name der Route (Vorschlag `GET /laravelkit/mail-schutz.js`, Name `laravelkit.mail-schutz`), Klassenort von `MailSchutz` (Vorschlag `src/Kit/MailSchutz.php`) und interne Attribute (`data-kit-mail-text`, `data-kit-mail-betreff`, …) legt der Coder fest; README nennt sie.
 - Die Route darf per Config abschaltbar sein (`laravelkit.mail_schutz.route`, Standard an).
 
+## Erweiterung #3252: Modus „sichtbar“ (Impressum, Datenschutz)
+Anlass: Task #3252, Auftrag Joerg (Telegram, 2026-12-12 „1b“) nach Auskunft des Rechtsanwalts (Task #3234): Eine Adresse, die im Impressum nur per JavaScript erscheint, genügt § 5 Abs. 1 Nr. 2 DDG nicht; das Kontaktformular ersetzt sie nicht. Lösung: Die Adresse steht als HTML-Entities im HTML (ohne JavaScript les- und kopierbar), das Skript macht nur den mailto-Link. Teilschutz gegen einfache Crawler.
+Freigabe: selbst freigegeben (automode 2026-12-12, Inhalt aus Task #3252)
+
+### Entities-Kodierung
+- Jedes Zeichen der Adresse wird als numerische Entität geschrieben, abwechselnd dezimal und hexadezimal (Index 0 dezimal `&#105;`, Index 1 hex `&#x6e;`, …; Hex kleingeschrieben), Nicht-ASCII über den Unicode-Codepunkt.
+- Prüfvektor: `info@example.org` → `&#105;&#x6e;&#102;&#x6f;&#64;&#x65;&#120;&#x61;&#109;&#x70;&#108;&#x65;&#46;&#x6f;&#114;&#x67;`.
+
+### Akzeptanzkriterien
+- **AK12 (Modus sichtbar, HTML):** Gegeben `<x-kit::mail-schutz adresse="info@example.org" modus="sichtbar" />`, wenn gerendert, dann ist die Ausgabe ein `<span>` mit `data-kit-mail` (Kodierung wie oben) und als Inhalt die Adresse in der Entities-Kodierung nach Prüfvektor; der Rohtext enthält weder `info@example.org` noch `info%40example.org` noch `mailto:`, und kein `href`. Nach `html_entity_decode` steht die Adresse genau einmal als Text im Element. Kein Fallback-Link, kein Hinweistext, auch wenn Route `kontakt` oder `fallback-url` vorhanden ist (AK5 gilt in diesem Modus nicht).
+- **AK13 (ohne JavaScript sichtbar):** Gegeben die Ausgabe aus AK12 im Browser ohne Skript (DOM-Test: HTML parsen, Skript nicht ausführen), dann ist `textContent` des Elements `info@example.org`.
+- **AK14 (mit Skript Link):** Gegeben die Ausgabe aus AK12 und das geladene Skript, dann ist das Element ein `<a href="mailto:info@example.org">` mit Text `info@example.org`; mit `betreff="Anfrage Website"` lautet `href` `mailto:info@example.org?subject=Anfrage%20Website`. Das Prop `text` wird in diesem Modus ignoriert: die Adresse bleibt sichtbar.
+- **AK15 (Standard unverändert):** Ohne `modus` oder mit `modus="link"` ist die Ausgabe wie bisher (AK1–AK5). Ein unbekannter Wert gilt als `link`.
+- **AK16 (fertiges HTML):** `MailSchutz::html($html, 'sichtbar')` ersetzt mailto-Links und freie Adressen wie AK8, aber mit der Ausgabe nach AK12; ein mailto-Link mit anderem Linktext zeigt danach die Adresse (Linktext entfällt, Attribute wie `class` bleiben). `MailSchutz::html($html)` ohne zweites Argument verhält sich wie bisher (AK8). Danach enthält der Rohtext weder eine der Adressen im Klartext noch `mailto:`.
+- **AK17 (Doku):** README-Abschnitt „E-Mail-Schutz“ um den Modus `sichtbar` ergänzt (wann: Impressum, Datenschutz; Rechtsgrund kurz; Teilschutz), CHANGELOG 1.18.0.
+
+### Randfälle
+- Randfall 7: Umlaut-Adresse im Modus sichtbar (`müller@beispiel.de`) → `ü` als `&#252;` bzw. `&#xfc;`, nach dem Dekodieren wieder die Adresse.
+
+### Nicht-Ziele
+- Kein Schutz gegen Crawler, die Entities dekodieren (bewusst, Teilschutz).
+- Kopf, Fuß, Fähnchen, Kontaktseite bleiben beim bisherigen Modus; Einsatz in den Webprojekten als Folge-Tasks.
+
 Rückbau: entfällt (keine Übergangslösung)

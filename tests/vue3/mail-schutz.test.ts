@@ -196,3 +196,41 @@ describe('mail-schutz.js', () => {
     expect(href).not.toContain('#')
   })
 })
+
+// Erweiterung #3252: Modus „sichtbar“ – Markup-Vertrag aus AK12 (Inhalt = Adresse als Entities nach Prüfvektor der Spec).
+const ENTITIES = '&#105;&#x6e;&#102;&#x6f;&#64;&#x65;&#120;&#x61;&#109;&#x70;&#108;&#x65;&#46;&#x6f;&#114;&#x67;'
+
+describe('mail-schutz.js, Modus sichtbar', () => {
+  // AK13: ohne Skript zeigt der Browser die Adresse als Text
+  test('ohne Skript ist textContent die Adresse', () => {
+    const w = seite(`<span data-kit-mail="${PRUEFVEKTOR}">${ENTITIES}</span>`)
+
+    const el = w.firstElementChild!
+    expect(el.tagName).toBe('SPAN')
+    expect(el.textContent).toBe(ADRESSE)
+    expect(w.querySelector('a')).toBeNull()
+  })
+
+  // AK14
+  test('mit Skript mailto-Link mit der Adresse als Text', () => {
+    const w = seite(`<span data-kit-mail="${PRUEFVEKTOR}">${ENTITIES}</span>`)
+
+    skriptAusfuehren()
+
+    const a = w.firstElementChild!
+    expect(a.tagName).toBe('A')
+    expect(a.getAttribute('href')).toBe('mailto:info@example.org')
+    expect(a.textContent).toBe(ADRESSE)
+  })
+
+  // AK14
+  test('mit Skript und Betreff', () => {
+    const w = seite(`<span data-kit-mail="${PRUEFVEKTOR}" data-kit-mail-betreff="Anfrage Website">${ENTITIES}</span>`)
+
+    skriptAusfuehren()
+
+    const a = w.firstElementChild!
+    expect(a.getAttribute('href')).toBe('mailto:info@example.org?subject=Anfrage%20Website')
+    expect(a.textContent).toBe(ADRESSE)
+  })
+})

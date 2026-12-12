@@ -13,6 +13,9 @@ use Illuminate\View\ComponentAttributeBag;
  */
 final class MailSchutz
 {
+    /** Modus #3252: Adresse als Entities sichtbar im HTML (Impressum), Skript macht nur den Link. */
+    public const MODUS_SICHTBAR = 'sichtbar';
+
     /** Attribute, die das Element selbst setzt; von außen nicht überschreibbar. */
     private const EIGENE_ATTRIBUTE = ['href', 'data-kit-mail', 'data-kit-mail-anzeige', 'data-kit-mail-betreff', 'data-kit-mail-aria'];
 
@@ -26,6 +29,18 @@ final class MailSchutz
         $kodiert = sprintf('%02x', $schluessel);
         foreach (unpack('C*', $adresse) ?: [] as $byte) {
             $kodiert .= sprintf('%02x', $byte ^ $schluessel);
+        }
+
+        return $kodiert;
+    }
+
+    /** Entities-Kodierung (#3252): je Zeichen numerische Entität, abwechselnd dezimal und hex (klein), Unicode-Codepunkt. */
+    public static function entities(string $adresse): string
+    {
+        $kodiert = '';
+        foreach (mb_str_split($adresse, 1, 'UTF-8') as $index => $zeichen) {
+            $codepunkt = mb_ord($zeichen, 'UTF-8');
+            $kodiert .= $index % 2 === 0 ? '&#'.$codepunkt.';' : '&#x'.dechex((int) $codepunkt).';';
         }
 
         return $kodiert;
@@ -51,7 +66,8 @@ final class MailSchutz
 
     /**
      * Geschützte Ausgabe (AK1, AK4, AK5): <a href="Fallback"> bzw. <span> mit Hinweis, ohne die Adresse im Klartext.
-     * Leerer String bei ungültiger Adresse (Randfall 1).
+     * Modus sichtbar (AK12–AK14): <span> mit der Adresse als Entities, ohne Fallback; `text` wird ignoriert.
+     * Unbekannter Modus gilt als `link`. Leerer String bei ungültiger Adresse (Randfall 1).
      */
     public static function element(
         string $adresse,
@@ -59,15 +75,17 @@ final class MailSchutz
         ?string $betreff = null,
         ?string $fallbackUrl = null,
         ?ComponentAttributeBag $attribute = null,
+        ?string $modus = null,
     ): string {
         $adresse = trim($adresse);
         if (! self::istAdresse($adresse)) {
             return '';
         }
 
-        $ziel = self::fallbackUrl($fallbackUrl);
+        $sichtbar = $modus === self::MODUS_SICHTBAR;
+        $ziel = $sichtbar ? null : self::fallbackUrl($fallbackUrl);
         $eigene = ['data-kit-mail' => self::kodieren($adresse)];
-        if ($text !== null && trim($text) !== '' && stripos($text, $adresse) === false) {
+        if (! $sichtbar && $text !== null && trim($text) !== '' && stripos($text, $adresse) === false) {
             $eigene['data-kit-mail-anzeige'] = e($text);
         }
         if ($betreff !== null && trim($betreff) !== '') {
@@ -82,15 +100,19 @@ final class MailSchutz
         // Werte im Bag gelten als fertig escaped (wie bei Blade-Components); eigene Werte deshalb mit e().
         $attributeHtml = (new ComponentAttributeBag(($ziel !== null ? ['href' => e($ziel)] : []) + $eigene + $weitere))->toHtml();
 
+        if ($sichtbar) {
+            return '<span '.$attributeHtml.'>'.self::entities($adresse).'</span>';
+        }
+
         return $ziel !== null
             ? '<a '.$attributeHtml.'>'.e(__('laravelkit::mail_schutz.kontaktformular')).'</a>'
             : '<span '.$attributeHtml.'>'.e(__('laravelkit::mail_schutz.hinweis')).'</span>';
     }
 
-    /** AK8: mailto-Links und freie Adressen in fertigem HTML schützen (Impressum). */
-    public static function html(string $html): string
+    /** AK8, AK16: mailto-Links und freie Adressen in fertigem HTML schützen (Impressum: Modus `sichtbar`). */
+    public static function html(string $html, string $modus = 'link'): string
     {
-        return MailSchutzHtml::schuetzen($html);
+        return MailSchutzHtml::schuetzen($html, $modus);
     }
 
     public static function skriptPfad(): string
