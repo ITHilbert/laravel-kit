@@ -1,10 +1,17 @@
-# Spec design-tokens (#2195)
+<!-- spec-status: ungeprueft -->
+# Design-Tokens
 
-Risiko: normal
-Quelle der Werte: https://wiki.lan/it-hilbert/corporate-design (Abschnitt „Design-Tokens“, Stand 2026-11-25). Freigabe: Auftrag Joerg (Telegram 2260), Spec selbst freigegeben im automode 2026-11-25.
-
-## Ziel
+## Zweck
 Das Kit liefert die Design-Tokens der IT-Hilbert GmbH an einer Stelle aus. Apps binden sie ein, statt den Block zu kopieren. Die gepflegten Themes (Vue-3-Kern und Blade-Theme `kern`) setzen ihre Farben aus den Tokens.
+
+Herkunft: #2195; Werte: https://wiki.lan/it-hilbert/corporate-design (Abschnitt „Design-Tokens“).
+
+Arbeitsdateien: [`.project/auftraege/design-tokens/`](../../auftraege/design-tokens/)
+
+## Regeln
+### Randfälle
+1. Ein Projekt bindet `ith-tokens.css` und eines der Themes: doppelte Variablen sind harmlos (gleiche Werte).
+2. Ein Projekt ohne Tailwind bindet nur `ith-tokens.css`: `ith-theme.css` wird nicht gebraucht.
 
 ## Akzeptanzkriterien
 - **AK1** Gegeben das Paket, wenn man `css/ith-tokens.css` liest, dann enthält sie genau einen `:root`-Block mit den 16 Variablen `--ith-navy #073259`, `--ith-blue #0062a1`, `--ith-blue-dark #004e81`, `--ith-sky #1075b7`, `--ith-cyan #2ba8db`, `--ith-ice #e8f4fc`, `--ith-mist #bbe2f4`, `--ith-text #212529`, `--ith-text-muted #6c757d`, `--ith-border #dee2e6`, `--ith-surface #f7f7f7`, `--ith-success #198754`, `--ith-warning #9a5b00`, `--ith-danger #b02a37`, `--ith-radius 0.25rem`, `--ith-font "Inter", "Ubuntu", Arial, sans-serif` mit diesen Werten.
@@ -17,14 +24,4 @@ Das Kit liefert die Design-Tokens der IT-Hilbert GmbH an einer Stelle aus. Apps 
 - **AK8** Gegeben das Paket, wenn die vorhandenen Tests laufen (PHP, Vitest, JS), dann bleiben sie grün; die Optik-Klassen und Namen der `kit-`-Klassen ändern sich nicht (Klassenregel `Vue3QuelltextTest`).
 - **AK9** Gegeben `CHANGELOG.md`, wenn man den Abschnitt „Unveröffentlicht“ liest, dann nennt er die neuen Dateien und die Umstellung der beiden Themes.
 
-## Randfälle
-1. Ein Projekt bindet `ith-tokens.css` und eines der Themes: doppelte Variablen sind harmlos (gleiche Werte).
-2. Ein Projekt ohne Tailwind bindet nur `ith-tokens.css`: `ith-theme.css` wird nicht gebraucht.
-
-## Nicht-Ziele
-- Die eingefrorenen Varianten (`vue/tailwind`, `vue/bootstrap4`, `vue/bootstrap5`, Blade-Themes `tailwind` und `bootstrap5`) bleiben unverändert (Entscheidung 0013, Punkt 6). Der Task nennt Buttons/DataTable; diese liegen in der eingefrorenen Variante. Nachfrage dazu im Protokoll.
-- Dunkelmodus, Logo-Dateien, Schriftdateien im Paket (Inter wird als Abhängigkeit dokumentiert).
-- Die Apps (dashboard, Gallerie, …) stellen selbst um.
-
-## Entscheidungsspielraum
-Zwei Dateien statt einer (Variablen für alle, `@theme` nur für Tailwind, weil `@theme` ohne Tailwind ungültig ist). Keine neuen Pakete. Version: nächste MINOR.
+## Offene Punkte

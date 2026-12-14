@@ -1,16 +1,28 @@
-# Spec: kontakt-leiste — Telefon, E-Mail und WhatsApp als feste Kontakt-Leiste
+<!-- spec-status: ungeprueft -->
+# Kontakt-Leiste
 
-Anlass: Joerg 2026-11-22 (Session excel-programmierer.com): „WhatsApp-Fähnchen und bei kleiner Auflösung Buttons, so wie bei it-entwickler-hilbert.de“ — als Baustein in laravel-kit für alle Homepages. „CSS nur für grundsätzliche Funktionalität und Erscheinung, Farben dann im Projekt.“
-Risiko: normal (Darstellungs-AK, neue öffentliche Komponente)
-Skills: tech-whatsapp, core-dsgvo-frontend
-Freigabe: User 2026-11-22 (Inhalt in der Session excel-programmierer.com freigegeben, Ort laravel-kit, AK5 an Paket angepasst)
-
-## Ziel
+## Zweck
 Eine Blade-Komponente `<x-kit::kontakt-leiste />` gibt auf jeder Seite drei Kontaktwege aus: Telefon, E-Mail und WhatsApp. Auf dem Desktop stehen sie als Fähnchen am rechten Rand, auf dem Handy als feste Leiste unten. Vorbild ist die `kontakt-leiste` von it-entwickler-hilbert.de. Das Paket liefert Aufbau, Verhalten und eine neutrale Erscheinung; Farben setzt jedes Projekt über CSS-Variablen.
 
-## Ist-Stand
+Herkunft: Joerg 2026-11-22 (Vorbild it-entwickler-hilbert.de); Skills `tech-whatsapp`, `core-dsgvo-frontend`.
+
+Arbeitsdateien: [`.project/auftraege/kontakt-leiste/`](../../auftraege/kontakt-leiste/)
+
+## Regeln
+### Einbindung
 - laravel-kit registriert anonyme Komponenten unter `src/Views/components/kit` mit Präfix `kit` (`LaravelKitServiceProvider::registerKitComponents`). Die Kit-Komponenten hängen sonst am Theme (`laravelkit.theme`); diese Komponente ist themenunabhängig.
 - Config `src/Config/laravelkit.php`, veröffentlichbar unter Tag `config`.
+
+### Randfälle
+- Randfall 1: Druckansicht: Die Leiste erscheint nicht.
+- Randfall 2: `prefers-reduced-motion: reduce`: Die ausklappende Fahne erscheint ohne Animation.
+- Randfall 3: Tastatur: Alle Links sind per Tab erreichbar, der Fokus ist sichtbar (`:focus-visible`).
+- Randfall 4: Die Komponente wird zweimal auf einer Seite eingebunden: Das CSS steht trotzdem nur einmal im Quelltext.
+- Randfall 5: Sonderzeichen im WhatsApp-Text (Umlaute, `&`, `?`, `#`) werden URL-kodiert; im `href` steht kein unkodiertes Leerzeichen.
+
+### Vor dem Livegang je Projekt
+- WhatsApp Business auf der Nummer: `https://wa.me/<nummer>` am Handy öffnen, der Chat muss mit der Nummer erscheinen (tech-whatsapp Regel 4).
+- Datenschutzerklärung des Projekts enthält einen Abschnitt zu WhatsApp (excel-programmierer.com: „4.6 Kontakt über WhatsApp“ vorhanden, geprüft 2026-11-22).
 
 ## Akzeptanzkriterien
 - **AK1:** Gegeben die Config `laravelkit.kontakt_leiste` mit Telefon, E-Mail und WhatsApp, wenn `<x-kit::kontakt-leiste />` gerendert wird, dann entsteht genau ein `<nav class="kontakt-leiste" aria-label="Direktkontakt">` mit genau drei Links in dieser Reihenfolge: Telefon, E-Mail, WhatsApp.
@@ -25,27 +37,4 @@ Eine Blade-Komponente `<x-kit::kontakt-leiste />` gibt auf jeder Seite drei Kont
 - **AK10 (Farben im Projekt):** Das Paket-CSS setzt Farben, Rahmen, Schrift und Abstände nur über CSS-Variablen mit neutralen Standardwerten: mindestens `--kontakt-leiste-bg`, `--kontakt-leiste-text`, `--kontakt-leiste-rand`, `--kontakt-leiste-font`, `--kontakt-leiste-top` (Abstand oben der Fähnchen), `--kontakt-leiste-z`. Ein Projekt ändert Farben, ohne Paket-CSS zu überschreiben, z. B. `.kontakt-leiste { --kontakt-leiste-bg: #107c41; }`. Die Standardwerte erreichen Kontrast ≥ 4.5:1.
 - **AK11 (CSS ohne Build):** Das Basis-CSS kommt mit der Komponente (einmal je Seite, `@once`) und braucht weder Tailwind noch Bootstrap noch einen Build-Schritt im Projekt.
 
-## Randfälle
-- Randfall 1: Druckansicht: Die Leiste erscheint nicht.
-- Randfall 2: `prefers-reduced-motion: reduce`: Die ausklappende Fahne erscheint ohne Animation.
-- Randfall 3: Tastatur: Alle Links sind per Tab erreichbar, der Fokus ist sichtbar (`:focus-visible`).
-- Randfall 4: Die Komponente wird zweimal auf einer Seite eingebunden: Das CSS steht trotzdem nur einmal im Quelltext.
-- Randfall 5: Sonderzeichen im WhatsApp-Text (Umlaute, `&`, `?`, `#`) werden URL-kodiert; im `href` steht kein unkodiertes Leerzeichen.
-
-## Nicht-Ziele
-- Kein WhatsApp-Widget, kein Chat-Plugin, keine WhatsApp-Business-API, kein JavaScript.
-- Keine Datenschutz-Texte (kommen aus consentLaw).
-- Kein „nach oben“-Pfeil und keine Projektfarben im Paket.
-- Einbau in excel-programmierer.com ist ein eigener Schritt im Projekt (Paket-Update, alte Fähnchen entfernen, Farben setzen).
-
-## Entscheidungsspielraum
-- Keine neuen Composer- oder npm-Pakete.
-- Config-Schlüssel und Struktur unter `laravelkit.kontakt_leiste` (z. B. `aktiv`, `telefon`, `telefon_anzeige`, `email`, `whatsapp`, `whatsapp_text`, Env-Variablen `LARAVELKIT_KONTAKT_*`) legt der Coder fest; README nennt sie.
-- Texte („Anrufen“, „E-Mail“, „WhatsApp“, „WhatsApp schreiben“) dürfen über Slots oder Config überschreibbar sein, Pflicht ist es nicht.
-- Darstellungs-AKs (AK8, AK9) prüft der Moderator im Browser (layout-pruefung 375/1280) im Host packages_dev; PHPUnit prüft Markup, Config und CSS-Inhalt (AK10/AK11 als vorhandene Variablen und Medienabfragen im ausgegebenen CSS).
-
-## Offen vor dem Livegang (je Projekt)
-- WhatsApp Business auf der Nummer: `https://wa.me/<nummer>` am Handy öffnen, der Chat muss mit der Nummer erscheinen (tech-whatsapp Regel 4).
-- Datenschutzerklärung des Projekts enthält einen Abschnitt zu WhatsApp (excel-programmierer.com: „4.6 Kontakt über WhatsApp“ vorhanden, geprüft 2026-11-22).
-
-Rückbau: entfällt (keine Übergangslösung)
+## Offene Punkte

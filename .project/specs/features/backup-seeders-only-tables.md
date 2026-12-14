@@ -1,15 +1,22 @@
-# Spec backup-seeders-only-tables
-Risiko: normal (Konfiguration und Nachbearbeitung von `db:backup-seeders`, keine neue Route, keine Migration)
-Art: Feature — #1780 (Fund aus consentLaw 2026-11-20, Task `freigabe` im Modus `umsetzung`). Erweitert `kit-backup-seeders` (#1084).
-Status: selbst freigegeben (automode torrent-packages_dev, 2026-11-20, Task #1780 ist von Joerg freigegeben; Annahmen siehe plan.md).
-Rückbau: entfällt (kein Übergangsstand)
+<!-- spec-status: ungeprueft -->
+# Seeder-Backup: Positivliste und doppelte Aufrufe
 
-## Ziel
+## Zweck
 1. `db:backup-seeders` kennt neben der Ausschlussliste `backup_seeders.ignore_tables` eine Positivliste `backup_seeders.only_tables`. Neue Tabellen landen so nicht ungefragt im Git.
 2. iseed trägt für jeden exportierten Seeder einen `$this->call(X::class);` in `DatabaseSeeder::run()` ein, auch wenn `DatabaseSeeder` ihn schon aufruft (z. B. innerhalb `call([...])`). Der Befehl entfernt solche doppelten Zeilen.
 
-## Konfiguration
+Herkunft: #1780 (erweitert `kit-backup-seeders`, #1084).
+
+Arbeitsdateien: [`.project/auftraege/backup-seeders-only-tables/`](../../auftraege/backup-seeders-only-tables/)
+
+## Regeln
+### Konfiguration
 `config/laravelkit.php`, Schlüssel `backup_seeders.only_tables`, Standard `[]` (= nicht gesetzt, bisheriges Verhalten).
+
+### Randfälle
+1. Eine schon vor dem Lauf vorhandene Einzelzeile `$this->call(X::class);` bleibt unverändert (nur Zeilen, die der Lauf ergänzt hat, werden entfernt).
+2. Fehlt `DatabaseSeeder.php`, läuft der Befehl wie bisher (Warnung der Sperre), ohne Fehler durch die Bereinigung.
+3. README und CHANGELOG nennen `only_tables` (Abschnitt zu `db:backup-seeders`, CHANGELOG „Unveröffentlicht“).
 
 ## Akzeptanzkriterien
 - **AK1** Gegeben `laravelkit.backup_seeders.only_tables = ['vorlagen']` und die Tabellen `vorlagen` und `kunden`, Wenn `php artisan db:backup-seeders` läuft, Dann ruft der Befehl iseed nur für `vorlagen` auf, nicht für `kunden`.
@@ -20,14 +27,4 @@ Rückbau: entfällt (kein Übergangsstand)
 - **AK6** Gegeben die Lage aus AK5, Wenn `db:backup-seeders` zweimal hintereinander läuft, Dann ist `DatabaseSeeder.php` nach dem zweiten Lauf byte-gleich zum Stand nach dem ersten.
 - **AK7** Gegeben `DatabaseSeeder::run()` ruft einen Seeder noch nicht auf und iseed trägt ihn ein, Wenn der Befehl endet, Dann bleibt der neue Aufruf genau einmal stehen (die Bereinigung entfernt nur Doppelte).
 
-## Randfälle
-1. Eine schon vor dem Lauf vorhandene Einzelzeile `$this->call(X::class);` bleibt unverändert (nur Zeilen, die der Lauf ergänzt hat, werden entfernt).
-2. Fehlt `DatabaseSeeder.php`, läuft der Befehl wie bisher (Warnung der Sperre), ohne Fehler durch die Bereinigung.
-3. README und CHANGELOG nennen `only_tables` (Abschnitt zu `db:backup-seeders`, CHANGELOG „Unveröffentlicht“).
-
-## Nicht-Ziele
-- Kein Eingriff in iseed selbst (Fremdpaket).
-- Kein Löschen alter Seeder-Dateien nicht mehr gelisteter Tabellen.
-
-## Entscheidungsspielraum
-Namen der Hilfsmethoden, Wortlaut der Warnung bei unbekannter Tabelle (muss „existiert nicht“ enthalten).
+## Offene Punkte

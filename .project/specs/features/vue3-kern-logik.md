@@ -1,13 +1,15 @@
-# Spec vue3-kern-logik
-Risiko: normal
-Art: Feature — zweiter Teil des Vue-3-Kerns aus Entscheidung 0013 (Host `packages_dev`, `.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`, Schritt 3: Komponenten mit Logik). Kein Dashboard-Task.
-Status: freigegeben (Moderator in Vollmacht; Joerg, Chat 2026-11-18: „die Komponenten zu Ende umbauen ohne weitere Rückfragen“).
-Rückbau: entfällt (kein Übergangsstand; der Rückbau der alten Varianten ist #1546)
+<!-- spec-status: ungeprueft -->
+# Vue-3-Kern: Komponenten mit Logik
 
-## Ziel
+## Zweck
 Der Kern `vue3/` bekommt die restlichen Komponenten mit Logik: Combobox, Suche, Token-Eingabe und Liste. Sie ersetzen `combobox`/`vue-select`, `search`, `input-token` und `input-list` aus `vue/tailwind/forms/`. Vorbild für Aufbau, Klassenregel, Einstieg und Tests ist das Feature `vue3-kern-grundlage`.
 
-## Vertrag
+Herkunft: Entscheidung 0013 im Host `packages_dev` (`.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`), Schritt 3.
+
+Arbeitsdateien: [`.project/auftraege/vue3-kern-logik/`](../../auftraege/vue3-kern-logik/)
+
+## Regeln
+### Vertrag
 - **Ordner und Dateien:** `vue3/components/combobox/combobox.vue`, `vue3/components/search/search.vue`, `vue3/components/input-token/input-token.vue`, `vue3/components/input-list/input-list.vue`, je `<script setup lang="ts">`.
 - **Tag-Namen:** `kit-combobox`, `kit-search`, `kit-input-token`, `kit-input-list`. Jede Komponente steht im Einstieg `vue3/index.ts` als benannter Export, in `kitKomponenten` und im Plugin `KitVue3`.
 - **Klassen** (Regel aus 0013): Jedes gerenderte Teil trägt genau eine Hauptklasse `kit-<komponente>` bzw. `kit-<komponente>__<teil>`. Zustände: `is-open`, `is-active`, `is-invalid`, `disabled`.
@@ -19,6 +21,13 @@ Der Kern `vue3/` bekommt die restlichen Komponenten mit Logik: Combobox, Suche, 
 - **Optionen** (Combobox, Liste): Prop `options` = Liste von `{ value: string | number, label: string, disabled?: boolean }`.
 - **Keine Optik im Kern:** wie `vue3-kern-grundlage` (keine Bootstrap-Klassen, keine Tailwind-Utilities, keine Klasse ohne `kit-` außer den Zuständen). Symbole (Lupe, Auge, Kopieren) als inline-SVG mit `aria-hidden="true"`, keine Icon-Schrift.
 - **Abhängigkeit:** Combobox baut auf Reka UI `~2.11` (`ComboboxRoot` & Co.). Keine neuen npm-Pakete.
+
+### Randfälle
+1. Combobox ohne `options` oder mit leerer Liste: kein Fehler; geöffnet zeigt sie `.kit-combobox__empty`.
+2. Combobox mit `modelValue`, der in keiner Option vorkommt: Eingabefeld leer, kein Fehler.
+3. Option mit `disabled: true`: Das Item trägt `disabled` und lässt sich weder per Klick noch per Enter wählen.
+4. Token-Eingabe ohne `navigator.clipboard` (kein sicherer Kontext): Kopieren nutzt den Weg über ein unsichtbares `<textarea>` und `document.execCommand('copy')`; schlägt beides fehl, zeigt `__status` „Kopieren fehlgeschlagen“ und `__copy` trägt kein `is-active`.
+5. Suche: Ein neuer Tastendruck innerhalb der Verzögerung verschiebt das Ereignis `suche`; nach dem Aushängen der Komponente kommt kein verspätetes `suche`.
 
 ## Akzeptanzkriterien
 - **AK1** Gegeben `<kit-combobox name="land" :options="[{value:'de',label:'Deutschland'},{value:'at',label:'Österreich'},{value:'ch',label:'Schweiz'}]">`, Wenn die Komponente rendert, Dann gibt es `.kit-combobox`, darin `.kit-combobox__input` mit `role="combobox"` und `aria-expanded="false"` und `.kit-combobox__trigger`; die Liste ist nicht sichtbar.
@@ -41,18 +50,4 @@ Der Kern `vue3/` bekommt die restlichen Komponenten mit Logik: Combobox, Suche, 
 - **AK18** Gegeben der Host `packages_dev`, Wenn `npm run production` läuft, Dann baut er ohne Fehler, und die Prüfseite `/ui-kit-vue3` zeigt zusätzlich Combobox, Suche, Token-Eingabe und Liste mit dem Bootstrap-5-Theme ohne Konsolenfehler; die Combobox öffnet per Klick eine sichtbare Liste über dem folgenden Inhalt.
 - **AK19** Gegeben README und CHANGELOG des Kits, Wenn gelesen wird, Dann nennt die README im Abschnitt „Vue 3“ die vier Komponenten mit Tag-Name, Props, Ereignissen und Klassen, und der CHANGELOG nennt sie unter „Unveröffentlicht“.
 
-## Randfälle
-1. Combobox ohne `options` oder mit leerer Liste: kein Fehler; geöffnet zeigt sie `.kit-combobox__empty`.
-2. Combobox mit `modelValue`, der in keiner Option vorkommt: Eingabefeld leer, kein Fehler.
-3. Option mit `disabled: true`: Das Item trägt `disabled` und lässt sich weder per Klick noch per Enter wählen.
-4. Token-Eingabe ohne `navigator.clipboard` (kein sicherer Kontext): Kopieren nutzt den Weg über ein unsichtbares `<textarea>` und `document.execCommand('copy')`; schlägt beides fehl, zeigt `__status` „Kopieren fehlgeschlagen“ und `__copy` trägt kein `is-active`.
-5. Suche: Ein neuer Tastendruck innerhalb der Verzögerung verschiebt das Ereignis `suche`; nach dem Aushängen der Komponente kommt kein verspätetes `suche`.
-
-## Nicht-Ziele
-- Mehrfachauswahl in der Combobox, Nachladen der Optionen vom Server, Gruppen.
-- DataTable (`vue/tailwind/datatable/`), Editor, Viewer.
-- Einfache Felder (Feature `vue3-kern-felder` danach), Blade-Components.
-- Umstellen anderer Projekte, Release-Version.
-
-## Entscheidungsspielraum
-Interne Struktur, weitere Props über die genannten hinaus, Aufbau des Basis-CSS (z. B. Position der Combobox-Liste). Keine neuen npm-Pakete.
+## Offene Punkte

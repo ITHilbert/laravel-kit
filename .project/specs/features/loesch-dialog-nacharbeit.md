@@ -1,8 +1,12 @@
-# Spec loesch-dialog-nacharbeit (#2435)
-Risiko: normal — ändert nur Fokusführung, Doku und Tests des Blade-Lösch-Dialogs; Ziel-Route und Senden bleiben unverändert (Spec loesch-dialog-blade, AK6–AK13 müssen grün bleiben)
-Art: Refactoring/Nacharbeit zu `loesch-dialog-blade` (Review-Funde „sollte“, Task #2435)
-Status: freigegeben (Task #2435 `freigabe`, Reviewer-Fund nach #1934; Moderator selbst im automode)
-Rückbau: entfällt (kein Übergangsstand)
+<!-- spec-status: ungeprueft -->
+# Lösch-Dialog: Fokus und Doku
+
+## Zweck
+Der Blade-Lösch-Dialog (Theme `kern`, `js/loesch-dialog.js`) führt den Fokus: beim Öffnen auf Abbrechen, beim Schließen zurück zum Auslöser, dazwischen eine Fokusfalle. README und Tests halten Markup und Skript-Selektoren gleich. Ziel-Route und Senden hängen nicht daran.
+
+Herkunft: #2435; ergänzt [Lösch-Dialog (Blade)](loesch-dialog-blade.md), dessen AK6–AK13 weiter gelten.
+
+Arbeitsdateien: [`.project/auftraege/loesch-dialog-nacharbeit/`](../../auftraege/loesch-dialog-nacharbeit/)
 
 ## Akzeptanzkriterien
 - **AK1** Gegeben der Blade-Lösch-Dialog (Spec loesch-dialog-blade) und `initLoeschDialog()`, Wenn ein `data-kit-delete="5"`-Element den Dialog öffnet, Dann steht der Fokus (`document.activeElement`) auf dem Button „Abbrechen“ (`[data-kit-delete-abbrechen]` mit `data-variant="cancel"`).
@@ -13,8 +17,4 @@ Rückbau: entfällt (kein Übergangsstand)
 - **AK6** Gegeben `src/Views/kit/kern/dialog-delete.blade.php` und `js/loesch-dialog.js`, Wenn ein PHP-Test beide liest, Dann kommt jeder Selektor, den das Skript verwendet (`[data-kit-delete-dialog]`, `[data-kit-delete-bestaetigen]`, `[data-kit-delete-abbrechen]`, Attribut `data-route`, Attribut `hidden`), im gerenderten Template vor; ändert jemand das Template, wird der Test rot.
 - **AK7** Gegeben die bestehenden Tests `tests/js/loeschDialog.test.mjs`, `tests/js/loeschen.test.mjs`, `DialogDeleteTest.php`, `KernQuelltextTest.php`, Wenn sie laufen, Dann sind sie grün (kein Verhalten der AK6–AK13 aus loesch-dialog-blade ändert sich).
 
-## Nicht-Ziele
-`js/loeschen.js`, Vue-Insel, Theme-Dateien.
-
-## Entscheidungsspielraum
-Umsetzung der Fokusfalle (keydown-Listener am Dialog oder `document`), Testaufbau (Fake-DOM; fehlt dort `focus()`/`activeElement`, dort ergänzen oder die Tests von `tests/js/fake-dom.mjs` entsprechend erweitern lassen — das macht der test-writer).
+## Offene Punkte

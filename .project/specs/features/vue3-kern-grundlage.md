@@ -1,13 +1,15 @@
-# Spec vue3-kern-grundlage
-Risiko: normal
-Art: Feature — erster Teil des Vue-3-Kerns aus Entscheidung 0013 (Host `packages_dev`, `.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`, Schritt 3). Kein Dashboard-Task (Vorgabe Joerg, 2026-11-17).
-Status: freigegeben (Joerg, Chat 2026-11-17: Spec, Vitest als Testwerkzeug, Reka UI ~2.11).
-Rückbau: entfällt (kein Übergangsstand; der Rückbau der alten Varianten ist #1546)
+<!-- spec-status: ungeprueft -->
+# Vue-3-Kern: Grundlage, Dialog, Tabs, Accordion
 
-## Ziel
+## Zweck
 Im Kit entsteht der Ordner `vue3/` mit Einstieg, Basis-CSS, zwei Theme-Dateien und den ersten drei Komponenten mit Logik: Dialog, Tabs, Accordion. Die Komponenten bauen auf Reka UI 2.x auf und tragen nur `kit-`-Klassen.
 
-## Vertrag
+Herkunft: Entscheidung 0013 im Host `packages_dev` (`.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`), Schritt 3.
+
+Arbeitsdateien: [`.project/auftraege/vue3-kern-grundlage/`](../../auftraege/vue3-kern-grundlage/)
+
+## Regeln
+### Vertrag
 - **Ordner:**
   - `vue3/components/<name>/` je Komponente, Dateien `<teil>.vue` mit `<script setup lang="ts">`
   - `vue3/kit.css` (Basis-CSS für die Funktion)
@@ -21,6 +23,13 @@ Im Kit entsteht der Ordner `vue3/` mit Einstieg, Basis-CSS, zwei Theme-Dateien u
 - **Klassen:** Jedes gerenderte Teil trägt genau eine Hauptklasse `kit-<komponente>` bzw. `kit-<komponente>__<teil>` (Liste je Komponente in den AKs). Zustände stehen als Klassen `is-open`, `is-active`, `disabled` am Teil. Die `data-*`-Attribute von Reka bleiben zusätzlich erhalten.
 - **Keine Optik im Kern:** Keine Datei unter `vue3/components/` und `vue3/kit.css` enthält Bootstrap- oder Tailwind-Klassen. `vue3/kit.css` enthält nur Regeln für die Funktion (Overlay-Position, Ausblenden, Scroll-Sperre).
 - **Abhängigkeit:** `reka-ui` `~2.11` in `package.json` des Kits (`peerDependencies` bzw. Hinweis in der README: Projekte installieren `reka-ui` und `vue` ≥ 3.4 selbst).
+
+### Randfälle
+1. Ein Dialog ohne `<kit-dialog-title>`: kein Fehler, Reka-Warnung in der Konsole ist erlaubt.
+2. Tabs ohne `default-value`: kein Tab aktiv, kein Fehler.
+3. Zwei Dialoge auf einer Seite: Es ist immer nur der zuletzt geöffnete fokussiert; Escape schließt nur ihn.
+4. Der Dialog rendert per Teleport an `body`; im Insel-Betrieb liegt der Inhalt trotzdem außerhalb der Insel.
+5. Konfiguration der Typprüfung (AK17): Das Kit legt sie nicht als `tsconfig.json` ab, sondern unter eigenem Namen (z. B. `tsconfig.typecheck.json`), und `typecheck` nennt sie per `-p`. Grund: ts-loader, Vite und esbuild eines einbindenden Projekts lesen die nächstgelegene `tsconfig.json`; der Host `packages_dev` (TypeScript 4.9) brach am `moduleResolution: Bundler` des Kits ab. Ein Projekt baut die Kit-Dateien mit seiner eigenen Konfiguration. (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht)
 
 ## Akzeptanzkriterien
 - **AK1** Gegeben `<kit-dialog>` mit `<kit-dialog-trigger>Öffnen</kit-dialog-trigger>`, `<kit-dialog-title>Titel</kit-dialog-title>` und Inhalt, Wenn der Trigger angeklickt wird, Dann ist der Dialog offen: Ein Element `.kit-dialog__overlay` und ein Element `.kit-dialog__content` mit `role="dialog"` stehen im DOM, `.kit-dialog__content` trägt die Klasse `is-open`, und `aria-labelledby` zeigt auf das Element `.kit-dialog__title`.
@@ -43,18 +52,4 @@ Im Kit entsteht der Ordner `vue3/` mit Einstieg, Basis-CSS, zwei Theme-Dateien u
 - **AK17** (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“) (#1556) Gegeben das Kit, Wenn `npm run typecheck` läuft (`vue-tsc --noEmit` über `vue3/`), Dann endet es ohne Typfehler.
 - **AK18** (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“) (#1556) Gegeben die README, Abschnitt „Vue 3“, Einbinden über `mountInseln`, Wenn gelesen wird, Dann steht dort, dass eine Insel nur ihre `data-props` bekommt und HTML-Inhalt im Insel-Element verworfen wird; Komponenten mit Slots (Dialog, Tabs, Accordion) bindet man über das Plugin `KitVue3` in einer Vue-App ein.
 
-## Randfälle
-1. Ein Dialog ohne `<kit-dialog-title>`: kein Fehler, Reka-Warnung in der Konsole ist erlaubt.
-2. Tabs ohne `default-value`: kein Tab aktiv, kein Fehler.
-3. Zwei Dialoge auf einer Seite: Es ist immer nur der zuletzt geöffnete fokussiert; Escape schließt nur ihn.
-4. Der Dialog rendert per Teleport an `body`; im Insel-Betrieb liegt der Inhalt trotzdem außerhalb der Insel.
-5. Konfiguration der Typprüfung (AK17): Das Kit legt sie nicht als `tsconfig.json` ab, sondern unter eigenem Namen (z. B. `tsconfig.typecheck.json`), und `typecheck` nennt sie per `-p`. Grund: ts-loader, Vite und esbuild eines einbindenden Projekts lesen die nächstgelegene `tsconfig.json`; der Host `packages_dev` (TypeScript 4.9) brach am `moduleResolution: Bundler` des Kits ab. Ein Projekt baut die Kit-Dateien mit seiner eigenen Konfiguration. (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht)
-
-## Nicht-Ziele
-- Combobox, Token-Eingabe, Suche, Liste/DataTable und die einfachen Felder (eigene Features danach).
-- Blade-Components (Entscheidung 0013, Punkt 5, später).
-- Umstellen anderer Projekte, Release-Version.
-- Eigene Optik über die Theme-Dateien hinaus; das Aussehen der Themes ist schlicht und an Bootstrap 5 bzw. Tailwind-Standardwerte angelehnt.
-
-## Entscheidungsspielraum
-Interne Struktur der Komponenten, Namen von Props über die genannten hinaus, Aufbau des Basis-CSS. Neue npm-Pakete nur: `reka-ui` (Laufzeit) und die Testwerkzeuge Vitest, `@vue/test-utils`, `happy-dom` (nur Entwicklung). Ergänzt 2026-11-19 (#1556, Moderator in Vollmacht): als Entwicklungs-Pakete außerdem `vue`, `@vitejs/plugin-vue`, `typescript` (Tests), `vue-tsc` (AK17), `sass`, `bootstrap` 5.2, `tailwindcss` und `@tailwindcss/node` (AK16).
+## Offene Punkte

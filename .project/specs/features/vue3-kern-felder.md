@@ -1,13 +1,15 @@
-# Spec vue3-kern-felder
-Risiko: normal
-Art: Feature — dritter Teil des Vue-3-Kerns aus Entscheidung 0013 (Host `packages_dev`, `.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`, Schritt 3: einfache Felder). Kein Dashboard-Task.
-Status: freigegeben (Moderator in Vollmacht; Joerg, Chat 2026-11-18: „die Komponenten zu Ende umbauen ohne weitere Rückfragen“).
-Rückbau: entfällt (kein Übergangsstand; der Rückbau der alten Varianten ist #1546)
+<!-- spec-status: ungeprueft -->
+# Vue-3-Kern: einfache Felder
 
-## Ziel
+## Zweck
 Der Kern `vue3/` bekommt die einfachen Formularfelder. Sie ersetzen die Felder aus `vue/tailwind/forms/` (`input-*`, `text-area`, `checkbox`, `radiobox`, `toggle`, `hlabel`, `hform`, `input-group*`, Auswahl per `<select>`). Damit ist der Vue-3-Kern aus 0013 Schritt 3 vollständig. Vorbild für Aufbau, Klassenregel, Einstieg und Tests sind `vue3-kern-grundlage` und `vue3-kern-logik`.
 
-## Vertrag
+Herkunft: Entscheidung 0013 im Host `packages_dev` (`.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`), Schritt 3.
+
+Arbeitsdateien: [`.project/auftraege/vue3-kern-felder/`](../../auftraege/vue3-kern-felder/)
+
+## Regeln
+### Vertrag
 - **Ordner:** `vue3/components/<name>/<name>.vue`, je `<script setup lang="ts">`. Gemeinsame Logik (Label, Fehler, IDs) darf in `vue3/components/feld/` liegen.
 - **Komponenten und Tag-Namen** (Wurzelklasse = Tag-Name):
   | Tag | Eingabefeld | Ersetzt |
@@ -36,6 +38,15 @@ Der Kern `vue3/` bekommt die einfachen Formularfelder. Sie ersetzen die Felder a
 - **Keine Optik im Kern:** wie `vue3-kern-grundlage` AK10. Symbole als inline-SVG mit `aria-hidden="true"`.
 - **Keine neuen npm-Pakete.**
 
+### Randfälle
+1. Zwei Felder mit gleichem `name` und ohne `id`: verschiedene erzeugte `id`s, jedes Label zeigt auf sein Feld.
+2. Zahlenfeld mit Text, den der Browser nicht als Zahl liest (`valueAsNumber` = `NaN`): Wert `null`, kein Fehler.
+3. `kit-select` ohne `placeholder`: keine leere erste Option. Passt kein `modelValue` zu einer Option (auch ohne `v-model` oder mit `null`), ist wie bei einem nativen `<select>` die erste wählbare Option gewählt, und ein Formular sendet unter `name` ihren Wert. (Ergänzt 2026-11-18 nach Review 1, Moderator in Vollmacht.)
+4. `kit-checkbox` ohne `value`: Formular sendet `on` (Browser-Standard).
+5. `kit-toggle` ohne `name`: kein verstecktes Feld.
+6. `kit-toggle` mit `name` und `disabled`: Das versteckte Feld ist ebenfalls `disabled`; ein Formular sendet unter `name` nichts, wie bei einem deaktivierten nativen Feld. (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“)
+7. Zahlenfelder (`kit-input-number`, `kit-input-int`, `kit-input-euro`, `kit-input-percent`): `step`, `min` und `max` nehmen Zahl oder Text an (`:step="0.5"` wie `step="0.5"`), ohne Vue-Warnung; das Attribut am Eingabefeld ist gleich. (#1611) (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“)
+
 ## Akzeptanzkriterien
 - **AK1** Gegeben `<kit-input-text name="vorname" label="Vorname">`, Wenn die Komponente rendert, Dann gibt es `.kit-input-text`, darin `.kit-input-text__label` (`<label>`) mit dem Text „Vorname“ und `.kit-input-text__input` (`type="text"`, `name="vorname"`); das `for` des Labels zeigt auf die `id` des Eingabefelds, auch ohne `id`-Attribut (dann eine erzeugte, je Instanz eindeutige `id`).
 - **AK2** Gegeben ein Feld aus der Tabelle mit `label` und dem Attribut `id="eigen"`, Wenn es rendert, Dann hat das Eingabefeld `id="eigen"` und das Label `for="eigen"`; ohne `label` gibt es kein `__label`.
@@ -60,20 +71,4 @@ Der Kern `vue3/` bekommt die einfachen Formularfelder. Sie ersetzen die Felder a
 - **AK21** Gegeben README und CHANGELOG des Kits, Wenn gelesen wird, Dann nennt die README im Abschnitt „Vue 3“ jede Komponente aus der Tabelle mit Tag-Name, Props und Klassen und eine Zuordnung alt → neu (Tabelle „Ersetzt“), und der CHANGELOG nennt sie unter „Unveröffentlicht“.
 - **AK22** (#1612, ergänzt 2026-11-18, Spec-Lücke, Moderator in Vollmacht) Gegeben `<kit-select :options="[{value:'de',label:'Deutschland'},{value:'at',label:'Österreich'}]" v-model="m" />` ohne `placeholder` und `m` ist `null`, `undefined` oder passt zu keiner Option, Wenn die Komponente rendert (Mount) oder sich `options` so ändern, dass `modelValue` zu keiner Option passt, Dann sendet sie `update:modelValue` mit dem Wert der ersten wählbaren Option (`'de'`), sodass `m` dem sichtbaren und gesendeten Wert entspricht. Mit passendem `modelValue`, mit `placeholder` oder wenn keine Option wählbar ist (keine Optionen oder alle `disabled`), sendet sie beim Start kein `update:modelValue`.
 
-## Randfälle
-1. Zwei Felder mit gleichem `name` und ohne `id`: verschiedene erzeugte `id`s, jedes Label zeigt auf sein Feld.
-2. Zahlenfeld mit Text, den der Browser nicht als Zahl liest (`valueAsNumber` = `NaN`): Wert `null`, kein Fehler.
-3. `kit-select` ohne `placeholder`: keine leere erste Option. Passt kein `modelValue` zu einer Option (auch ohne `v-model` oder mit `null`), ist wie bei einem nativen `<select>` die erste wählbare Option gewählt, und ein Formular sendet unter `name` ihren Wert. (Ergänzt 2026-11-18 nach Review 1, Moderator in Vollmacht.)
-4. `kit-checkbox` ohne `value`: Formular sendet `on` (Browser-Standard).
-5. `kit-toggle` ohne `name`: kein verstecktes Feld.
-6. `kit-toggle` mit `name` und `disabled`: Das versteckte Feld ist ebenfalls `disabled`; ein Formular sendet unter `name` nichts, wie bei einem deaktivierten nativen Feld. (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“)
-7. Zahlenfelder (`kit-input-number`, `kit-input-int`, `kit-input-euro`, `kit-input-percent`): `step`, `min` und `max` nehmen Zahl oder Text an (`:step="0.5"` wie `step="0.5"`), ohne Vue-Warnung; das Attribut am Eingabefeld ist gleich. (#1611) (ergänzt 2026-11-19, Spec-Lücke, Moderator in Vollmacht; Joerg, Chat 2026-11-19: „stelle das laravel-kit nun fertig ohne weitere Rückfragen“)
-
-## Nicht-Ziele
-- Rich-Text-Editor, Markdown-Viewer, Anzeige-Komponenten (`show-*`), Karten, Raster, Navigation, Schaltflächen-Sammlung (`button-*`) — eigene Features bei Bedarf.
-- Blade-Components (0013 Punkt 5, eigenes Feature danach).
-- Clientseitige Validierung über HTML-Attribute hinaus.
-- Umstellen anderer Projekte, Release-Version.
-
-## Entscheidungsspielraum
-Interne Struktur (z. B. gemeinsame Basiskomponente oder Composable), weitere Props über die genannten hinaus, Aufbau des Basis-CSS. Keine neuen npm-Pakete.
+## Offene Punkte

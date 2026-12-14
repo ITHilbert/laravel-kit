@@ -1,13 +1,15 @@
-# Spec blade-kern
-Risiko: normal
-Art: Feature — letzter Schritt aus Entscheidung 0013 (Host `packages_dev`, `.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`, Punkt 5 und 6): Blade-Components ohne Framework-Optik. Kein Dashboard-Task.
-Status: freigegeben (Moderator in Vollmacht; Joerg, Chat 2026-11-18: „die Komponenten zu Ende umbauen ohne weitere Rückfragen“). AK18–AK21, Randfälle 6–7: Spec-Lücke #1715 (Joerg, Chat 2026-11-19: alte Komponenten klar als auslaufend kennzeichnen, Laufzeit-Hinweis „ja“) — freigegeben (Joerg, Chat 2026-11-19: „2. ja“).
-Rückbau: entfällt (kein Übergangsstand; der Rückbau der alten Themes ist #1546)
+<!-- spec-status: ungeprueft -->
+# Blade-Components im Theme kern
 
-## Ziel
+## Zweck
 Die Blade-Components `<x-kit::…>` bekommen ein drittes Theme `kern`. Es erzeugt dasselbe Markup und dieselben `kit-`-Klassen wie der Vue-3-Kern. Die Optik kommt aus denselben Dateien `vue3/kit.css` und `vue3/themes/*` wie beim Vue-Kern. Die Themes `bootstrap5` und `tailwind` der Blade-Components werden eingefroren.
 
-## Vertrag
+Herkunft: Entscheidung 0013 im Host `packages_dev` (`.project/doku/decisions/0013-laravel-kit-vue3-kern-ohne-framework-optik.md`), Punkt 5 und 6; #1715 (AK18–AK21, Randfälle 6–7).
+
+Arbeitsdateien: [`.project/auftraege/blade-kern/`](../../auftraege/blade-kern/)
+
+## Regeln
+### Vertrag
 - **Theme-Wert:** `KitTheme` bekommt den Fall `Kern = 'kern'`. `laravelkit.theme = kern` wählt die Templates unter `src/Views/kit/kern/`. Der Standardwert der Config bleibt `tailwind`.
 - **Templates:** Für jedes der 34 Templates aus `src/Views/kit/bootstrap5/` gibt es eine gleichnamige Datei unter `src/Views/kit/kern/`. Props, Standardwerte und Verhalten (Name, `id`, `old()`, Fehleranzeige, `aria-*`, gewählte Option, `checked`) sind gleich wie im Theme `bootstrap5`. Nur Markup und Klassen ändern sich.
 - **Klassen** (Regel aus 0013): Jedes gerenderte Element trägt höchstens eine Klasse `kit-<name>` bzw. `kit-<name>__<teil>`, dazu nur die Zustände `is-invalid`, `is-active`, `is-open`, `disabled`. Keine Bootstrap-Klasse, keine Tailwind-Utility, keine Icon-Schrift (`fa-…`). Symbole als inline-SVG mit `aria-hidden="true"`.
@@ -34,6 +36,15 @@ Die Blade-Components `<x-kit::…>` bekommen ein drittes Theme `kern`. Es erzeug
 - **Optik:** Neue Regeln für `kit-button`, `kit-card`, `kit-tabs__body`, `kit-breadcrumb`, `kit-show-euro`, `kit-show-date` stehen in `vue3/themes/bootstrap5.scss` und `vue3/themes/tailwind.css`. Funktion (z. B. ausgeblendetes Panel) steht in `vue3/kit.css`.
 - **Keine neuen npm- oder Composer-Pakete.**
 
+### Randfälle
+1. Theme `kern` und ein Feld ohne `label`: kein `__label`-Element.
+2. `select` bzw. `combobox` ohne `options`: kein Fehler, leeres `<select>`.
+3. `tab-body` ohne `active` in einer Gruppe ohne aktiven Reiter: alle Panels `hidden`, kein Fehler im Skript.
+4. Ein Wert mit HTML (`<b>`) in `label`, `value` oder Option: escaped ausgegeben wie im Theme `bootstrap5`.
+5. `laravelkit.fehleranzeige` aus (Standard, `FehleranzeigeSchalterTest`): wie im Theme `bootstrap5` kein `__error`-Span, kein `is-invalid`, kein `aria-invalid`, ein übergebenes `aria-describedby` bleibt unverändert.
+6. (#1715) Ein Request ohne Kit-Component: kein `E_USER_DEPRECATED` des Kits. Ein ungültiger Theme-Wert wirft weiter die bisherige Exception, ohne vorherige Meldung.
+7. (#1715) Laravel leitet `E_USER_DEPRECATED` an den Kanal `deprecations` weiter (ab Werk `null`); das Kit schreibt nicht selbst in ein Log und ändert `LOG_DEPRECATIONS_CHANNEL` nicht.
+
 ## Akzeptanzkriterien
 - **AK1** Gegeben `laravelkit.theme = kern`, Wenn ein beliebiger der 34 Bausteine rendert, Dann kommt das Markup aus `src/Views/kit/kern/` ohne Exception, und `KitTheme::erlaubteWerte()` enthält `kern`.
 - **AK2** Gegeben Theme `kern` und `<x-kit::input-text name="vorname" label="Vorname" />`, Wenn er rendert, Dann gibt es `div.kit-input-text`, darin `label.kit-input-text__label` mit `for="vorname"` und `input.kit-input-text__input` mit `id="vorname"`, `name="vorname"`, `type="text"`; dasselbe gilt mit den Klassen aus der Tabelle für `input-email`, `input-password`, `input-date`, `input-number`, `input-euro`, `text-area` und `select`.
@@ -57,20 +68,4 @@ Die Blade-Components `<x-kit::…>` bekommen ein drittes Theme `kern`. Es erzeug
 - **AK20** (#1715) Gegeben die README des Kits, Wenn sie gelesen wird, Dann steht vor dem Abschnitt „Installation“ ein Abschnitt „Auslaufend“. Er nennt `vue/bootstrap4`, `vue/bootstrap5`, `vue/tailwind`, die Blade-Themes `bootstrap5` und `tailwind` und `vue/vueapp_TW.js`, `vueapp_B5.js`, `vueapp_B4.js` je mit Ersatz (`vue3/`, Theme `kern`, `mountInseln`). Er sagt, dass neue Seiten sie nicht mehr verwenden und dass eine neue Major-Version sie entfernt; er nennt den Laufzeit-Hinweis aus AK18 und den Kanal `LOG_DEPRECATIONS_CHANNEL`.
 - **AK21** (#1715) Gegeben der CHANGELOG des Kits, Wenn er gelesen wird, Dann gibt es unter „Unveröffentlicht“ einen Abschnitt „Deprecated“ mit denselben alten Teilen wie AK20.
 
-## Randfälle
-1. Theme `kern` und ein Feld ohne `label`: kein `__label`-Element.
-2. `select` bzw. `combobox` ohne `options`: kein Fehler, leeres `<select>`.
-3. `tab-body` ohne `active` in einer Gruppe ohne aktiven Reiter: alle Panels `hidden`, kein Fehler im Skript.
-4. Ein Wert mit HTML (`<b>`) in `label`, `value` oder Option: escaped ausgegeben wie im Theme `bootstrap5`.
-5. `laravelkit.fehleranzeige` aus (Standard, `FehleranzeigeSchalterTest`): wie im Theme `bootstrap5` kein `__error`-Span, kein `is-invalid`, kein `aria-invalid`, ein übergebenes `aria-describedby` bleibt unverändert.
-6. (#1715) Ein Request ohne Kit-Component: kein `E_USER_DEPRECATED` des Kits. Ein ungültiger Theme-Wert wirft weiter die bisherige Exception, ohne vorherige Meldung.
-7. (#1715) Laravel leitet `E_USER_DEPRECATED` an den Kanal `deprecations` weiter (ab Werk `null`); das Kit schreibt nicht selbst in ein Log und ändert `LOG_DEPRECATIONS_CHANNEL` nicht.
-
-## Nicht-Ziele
-- Standard-Theme ändern, `userauth` oder andere Projekte umstellen, Release-Version.
-- Schalter „anzeigen“ am Passwortfeld in Blade (nur Vue-Kern).
-- Neue Bausteine, die es in `bootstrap5` nicht gibt (`radio`, `toggle`, `input-group`).
-- Alte Themes entfernen (#1546).
-
-## Entscheidungsspielraum
-Interne Struktur der Templates (gemeinsame Partials), Form der SVG-Symbole, Name der `data-`-Attribute für die Bindung der Skripte, Aufbau der Theme-Regeln. Keine neuen Pakete.
+## Offene Punkte
