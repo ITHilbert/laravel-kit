@@ -1,6 +1,6 @@
 # Plan explorer-mobil (#2980)
 Stand: T1, T2 fertig (de98b3d6), T3 Host-Demo fertig, Echtlauf ok; nächster Schritt abschliessen
-Spec: .project/features/explorer/spec.md (AK18–AK25, Annahmen 7–12)
+Spec: .project/specs/features/explorer.md (AK18–AK25, Annahmen 7–12)
 Bestehende Tests: tests/vue3/explorer-tree-view.test.ts, tests/vue3/explorer-ordner-ansicht.test.ts, tests/vue3/explorer.test.ts, tests/vue3/explorer-kern.test.ts, tests/vue3/felder-rahmen.test.ts, tests/vue3/themes-build.test.ts, tests/vue3/typecheck.test.ts
 
 ## Gehört in ein Paket für alle?

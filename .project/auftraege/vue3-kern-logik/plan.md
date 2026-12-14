@@ -1,6 +1,6 @@
 # Plan vue3-kern-logik
 laravel-kit `feature/vue3-kern-logik` (von `main` e855b3cc). Host `packages_dev` `feature/vue3-kern-logik` (von `main` 4a7d7db) für T4.
-Spec: [spec.md](spec.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
+Spec: [vue3-kern-logik.md](../../specs/features/vue3-kern-logik.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
 
 ## Aufgaben
 - [x] TW (test-writer a4dffde1e914e5013, rot: Vitest 35/35 neue Tests rot — Tags nicht registriert, `.kit-*` fehlt; PHP 4 rot/3 grün = Gegenproben; Grünbar entfällt, Risiko normal) test-writer (AK1–AK19, Randfälle 1–5) — Tests:

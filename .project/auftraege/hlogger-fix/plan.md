@@ -1,6 +1,6 @@
 # Plan: hlogger-fix
 
-Spec: [spec.md](spec.md) · Branch: `fix/hlogger`
+Spec: [hlogger-fix.md](../../specs/features/hlogger-fix.md) · Branch: `fix/hlogger`
 
 ## Aufgaben
 - [x] T0 TESTS: `test-writer` — AK1–AK3, Rot-Nachweis.

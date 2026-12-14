@@ -1,6 +1,6 @@
 # Plan hbutton-svg
 laravel-kit `fix/hbutton-svg` (von eacf9c8f). Dashboard #1795.
-Spec: [spec.md](spec.md) — selbst freigegeben (automode).
+Spec: [hbutton-svg.md](../../specs/features/hbutton-svg.md) — selbst freigegeben (automode).
 
 ## Aufgaben
 - [x] TW (accc7861b65a726e2, rot 26/27 + Bestandstests, grünbar entfällt) test-writer (AK1–AK6) — Tests: `tests/Unit/HButtonSvgTest.php`, angepasst: `tests/Unit/HButtonTest.php`, `tests/Unit/HButtonEscapeTest.php`

@@ -1,6 +1,6 @@
 # Plan vue3-kern-grundlage
 laravel-kit `feature/vue3-kern-grundlage` (von `main`, 1.7.0). Host `packages_dev` für T5 (Prüfseite) auf eigenem Branch.
-Spec: [spec.md](spec.md) (freigegeben 2026-11-17). Kein Dashboard-Task.
+Spec: [vue3-kern-grundlage.md](../../specs/features/vue3-kern-grundlage.md) (freigegeben 2026-11-17). Kein Dashboard-Task.
 
 ## Aufgaben
 - [x] T0 (coder-pro a28c39823b6330313, GATE GRÜN: PHP 3 passed, JS 24 pass) [pro] Abhängigkeiten und Testwerkzeug im Kit: `reka-ui ~2.11` (peerDependency + devDependency), `vue ^3.5`, `vitest`, `@vue/test-utils`, `happy-dom`, `@vitejs/plugin-vue`, `typescript`; `vitest.config.ts` (Umgebung happy-dom, nur `tests/vue3/**`); Skript `test:js` — kein AK — Tests: `tests/js/mount-inseln.test.mjs` (bestehend)

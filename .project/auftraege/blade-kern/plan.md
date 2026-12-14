@@ -1,6 +1,6 @@
 # Plan blade-kern
 laravel-kit `feature/blade-kern` (von `main` 4019bd53). Host `packages_dev` `feature/blade-kern` für T5.
-Spec: [spec.md](spec.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
+Spec: [blade-kern.md](../../specs/features/blade-kern.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
 
 ## Aufgaben
 - [x] TW (test-writer a4e2281b975eed015, rot: PHP 43/44 — Meldung `Unbekanntes Theme "kern"`, `src/Views/kit/kern/ fehlt`, `keine Regel für kit-button`, README/CHANGELOG ohne `kern`; grün 1 = Gegenprobe des Klassen-Prüfers; Host 2/2 `Expected 200 but received 404`; JS 7/9, 2 grün = Wächter für alte Themes; grünbar: JS 5/5 und 4/4, PHP entfällt bei Risiko normal; Hilfs-Trait `KernHilfe.php` für T1–T3) test-writer (AK1–AK17, Randfälle 1–5) — Tests:

@@ -1,6 +1,6 @@
 # Plan backup-seeders-only-tables
 laravel-kit `feature/backup-seeders-only-tables` (von c54892f3, Kit-Stand im Host). Dashboard #1780.
-Spec: [spec.md](spec.md) — selbst freigegeben (automode, Annahme: Warnung statt Fehler bei unbekannter Tabelle in only_tables, Exit 0; umkehrbar).
+Spec: [backup-seeders-only-tables.md](../../specs/features/backup-seeders-only-tables.md) — selbst freigegeben (automode, Annahme: Warnung statt Fehler bei unbekannter Tabelle in only_tables, Exit 0; umkehrbar).
 
 ## Aufgaben
 - [x] TW (test-writer a1a128fce51c6923a, rot 8/9: only_tables ignoriert, Config-Schlüssel fehlt, doppelte Zeile bleibt; AK7 schon grün als Wächter; Randfall 3 nicht prüfbar, Sichtung im NACHWEIS; grünbar: entfällt) test-writer (AK1–AK7, Randfälle 1–3) — Tests: `tests/Feature/BackupSeedersOnlyTablesTest.php`

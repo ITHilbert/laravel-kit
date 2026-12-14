@@ -1,6 +1,6 @@
 # Plan: zeitzone (Bugfix, Dashboard #92)
 
-Branch: `fix/zeitzone` (Paket laravel-kit) · Spec: `spec.md` · Spec selbst freigegeben (Nachtschicht 2026-10-31)
+Branch: `fix/zeitzone` (Paket laravel-kit) · Spec: [zeitzone.md](../../specs/features/zeitzone.md) · Spec selbst freigegeben (Nachtschicht 2026-10-31)
 
 ## Aufgaben
 - [x] T1 (AK1–AK3) test-writer (16 Tests, 11 rot: Zeitzone wird Europe/Berlin, HForm Class not found; AK2 auf getDateTimeISO korrigiert): Regressionstests Zeitzone und `HForm::date()` mit Wert — Tests: `tests/Unit/MyDateTimeZeitzoneTest.php`

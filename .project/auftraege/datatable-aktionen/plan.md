@@ -1,6 +1,6 @@
 # Plan datatable-aktionen
 laravel-kit `feature/datatable-aktionen` (von Stapel nach #1795). Dashboard #1794.
-Spec: [spec.md](spec.md) — selbst freigegeben (automode). Annahme: Server-Aktionsspalte ersetzt die Standard-Buttons (AK3); umkehrbar.
+Spec: [datatable-aktionen.md](../../specs/features/datatable-aktionen.md) — selbst freigegeben (automode). Annahme: Server-Aktionsspalte ersetzt die Standard-Buttons (AK3); umkehrbar.
 
 ## Aufgaben
 - [x] TW (a3e97d4ce6d94513e, rot: Modul zeilenLink.mjs fehlt, grünbar entfällt) test-writer (AK1–AK7, AK8 als Quelltext-Test, AK9/Randfall 3 nicht prüfbar) — Tests: `tests/js/datatableAktionen.test.mjs`

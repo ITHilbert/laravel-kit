@@ -1,6 +1,6 @@
 # Plan: kontakt-leiste (Feature)
 
-Branch: `feature/kontakt-leiste` (Paket laravel-kit) · Spec: `spec.md` · Spec freigegeben: User 2026-11-22
+Branch: `feature/kontakt-leiste` (Paket laravel-kit) · Spec: [kontakt-leiste.md](../../specs/features/kontakt-leiste.md) · Spec freigegeben: User 2026-11-22
 Marketing: entfällt (Baustein ohne eigene Seite und ohne Botschaft; Vorbild it-entwickler-hilbert.de vom User vorgegeben)
 Design: entfällt (Vorlage it-entwickler-hilbert.de `kontakt-leiste`, vom User vorgegeben; Farben setzt das Projekt)
 

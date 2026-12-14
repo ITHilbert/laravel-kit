@@ -1,6 +1,6 @@
 # Plan mail-schutz (#3229)
 Stand: fertig, gemergt 5a27c6e8 (ABSCHLUSS: OK), Tag 1.17.0
-Spec: .project/features/mail-schutz/spec.md (AK1–AK11, Randfall 1–6) — selbst freigegeben (automode 2026-12-12)
+Spec: .project/specs/features/mail-schutz.md (AK1–AK11, Randfall 1–6) — selbst freigegeben (automode 2026-12-12)
 Bestehende Tests: tests/Feature/KitComponents/KontaktLeisteTest.php, tests/Feature/KitComponents/BausteineTest.php, tests/Feature/BootTest.php, tests/Feature/KitComponents/ReadmeTest.php
 
 ## Gehört in ein Paket für alle?

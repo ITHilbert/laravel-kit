@@ -1,6 +1,6 @@
 # Plan vue3-kern-felder
 laravel-kit `feature/vue3-kern-felder` (von `feature/vue3-kern-logik` 77e3ba03 — baut auf Einstieg, `kit.css` und Themes von vue3-kern-logik auf, das im Review ist). Host `packages_dev` `feature/vue3-kern-felder` (von `feature/vue3-kern-logik` 3dbe4dd) für T6.
-Spec: [spec.md](spec.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
+Spec: [vue3-kern-felder.md](../../specs/features/vue3-kern-felder.md) (freigegeben 2026-11-18, Moderator in Vollmacht). Kein Dashboard-Task.
 
 ## Aufgaben
 - [x] TW (test-writer aed6469519f935f21, rot: Vitest 100/100 neue Fälle rot — Komponenten und Exporte fehlen; PHP 4 rot/3 grün = Gegenproben; Grünbar entfällt) test-writer (AK1–AK21, Randfälle 1–5) — Tests:

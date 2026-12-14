@@ -1,5 +1,5 @@
 # Plan design-tokens (#2195)
-laravel-kit `feature/design-tokens` von `main` 0f393fce. Spec: [spec.md](spec.md).
+laravel-kit `feature/design-tokens` von `main` 0f393fce. Spec: [design-tokens.md](../../specs/features/design-tokens.md).
 
 ## Aufgaben
 - [x] TW [pro] test-writer (AK1–AK9) — Tests: `tests/vue3/design-tokens.test.ts` (AK1–AK3, AK5–AK7), `tests/Feature/DesignTokensReadmeTest.php` (AK4, AK9)
