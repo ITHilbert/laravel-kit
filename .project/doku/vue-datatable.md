@@ -43,6 +43,8 @@ Diese Datei muss im jeweiligen Blade-Layout per `@vite` oder `<script>` eingebun
 | `datatableOptions` | `Record<string,unknown>?` | — | Zusätzliche DataTables-Optionen (überschreiben die internen Vorgaben; `columns`, `ajax`, `data` und `serverSide` werden immer intern gesetzt und aus `datatableOptions` verworfen). |
 | `aktionsSpalte` | `string?` | — | Name eines Datenfelds mit fertigem Aktions-HTML vom Server. Wird als letzte Spalte angehängt (Kopfzelle `actionsLabel`, leere Filterzelle, nicht sortier- und durchsuchbar). Das HTML wird unverändert eingesetzt, Escaping verantwortet der Konsument. Annahme: Server-HTML ersetzt die Standard-Buttons. |
 | `zeilenLink` | `string?` | — | URL-Vorlage mit `:id`. Ein Klick auf eine Zeile öffnet die URL (ID aus den Zeilendaten, URL-kodiert). Klicks auf `a`, `button`, `input`, `select`, `textarea`, `label` zählen nicht. Zeilen bekommen `cursor-pointer`. |
+| `neuUrl` | `string?` | — | URL zum Anlegen. Setzt einen „Neu“-Button (Klassen `btn btn-create`, Plus-Symbol wie `kit::button-create`) rechtsbündig in den Kopf der Aktionsspalte, statt `actionsLabel`. Ohne Aktionsspalte bekommt die Tabelle dafür eine leere letzte Spalte (leere Filter- und Zeilenzellen). |
+| `neuLabel` | `string` | `'Neu'` | Beschriftung des „Neu“-Buttons, z. B. `'Neuer Kunde'`. |
 
 #### Beispiel: Aktionsspalte vom Server und Zeilen-Link
 
@@ -124,6 +126,20 @@ Die Komponente kennt **keine Routen** und keine Fachdaten. Das Konsumprojekt ent
 ```
 
 > **Hinweis:** Wegen der DataTables.net-Architektur (render-Callbacks außerhalb des Vue-Reaktivitätssystems) werden Slot-Inhalte nicht automatisch in DataTables-Zellen gerendert. Der `#actions`-Slot ist für alternative Renderer oder Custom-Implementierungen gedacht. Für den Standardfall die Events nutzen.
+
+### `#kopf-aktionen` (Kopfzelle der Aktionsspalte)
+
+Eigener Inhalt im Kopf der Aktionsspalte, geht vor `neuUrl`; auch mit `aktionsSpalte` vom Server nutzbar. Ohne Aktionsspalte entsteht wie bei `neuUrl` eine leere letzte Spalte.
+
+```html
+<data-table :columns="cols" ajax-url="/kunden/data" aktions-spalte="action">
+    <template #kopf-aktionen>
+        <a href="/kunden/create" class="btn btn-create">Neuer Kunde</a>
+    </template>
+</data-table>
+```
+
+Für den Standardfall reicht `neu-url="/kunden/create" neu-label="Neuer Kunde"`.
 
 ---
 
@@ -231,7 +247,8 @@ Die Komponente erzwingt automatisch:
 1. **Zeile 1 (Kopfzeile):** Spalten-Labels in `bg-gray-100`, Uppercase, dezentes Styling.
 2. **Zeile 2 (Filter-Zeile):** Pro Spalte mit `filterable !== false` ein Input-Feld. Spalten-individuelle Filter triggern DataTables-Column-Search.
 3. **Letzte Spalte (Aktionen):** Show / Edit / Delete Buttons mit identischen CSS-Klassen (`btn btn-show`, `btn btn-edit`, `btn btn-delete`) wie die eigenständigen Button-Komponenten (`button-show.vue`, `button-edit.vue`, `button-delete.vue`).
-4. **Mobile-First:** `overflow-x-auto`-Container, DataTables `responsive: true`.
+4. **„Neu“-Button:** steht im Kopf der Aktionsspalte (`neuUrl`/`neuLabel` oder Slot `#kopf-aktionen`), nicht über der Tabelle.
+5. **Mobile-First:** `overflow-x-auto`-Container, DataTables `responsive: true`.
 
 ---
 

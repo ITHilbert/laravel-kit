@@ -43,9 +43,10 @@ function renderFor(col) {
  * @param {Array<{key: string, sortable?: boolean, html?: boolean, render?: Function, defaultContent?: string}>} columns
  * @param {boolean} hasActions hängt die Aktionsspalte als letzte Definition an
  * @param {string} [aktionsSpalte] Datenfeld mit fertigem Aktions-HTML vom Server; ersetzt die Standard-Aktionsspalte
+ * @param {boolean} [leereSpalte] hängt ohne Aktionsspalte eine leere letzte Spalte an (Platz für den Kopf-Button)
  * @returns {unknown[]}
  */
-export function buildColumnDefs(columns, hasActions, aktionsSpalte) {
+export function buildColumnDefs(columns, hasActions, aktionsSpalte, leereSpalte) {
     const defs = columns.map((col) => ({
         data: col.key,
         orderable: col.sortable !== false,
@@ -71,6 +72,11 @@ export function buildColumnDefs(columns, hasActions, aktionsSpalte) {
                 return `<div class="flex items-center justify-end gap-1" data-actions-cell data-row='${rowJson}'></div>`;
             },
         });
+        return defs;
+    }
+
+    if (leereSpalte) {
+        defs.push({ data: null, orderable: false, searchable: false, defaultContent: '' });
     }
 
     return defs;

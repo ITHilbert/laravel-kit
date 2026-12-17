@@ -7,6 +7,7 @@ export interface OptionenEingabe {
     ajaxUrl?: string;
     rows?: unknown[];
     aktionsSpalte?: string;
+    leereSpalte?: boolean;
 }
 
 export function baueOptionen(

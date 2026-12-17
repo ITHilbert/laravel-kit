@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0 – 2026-12-17
+### DataTable
+- Neu: Props `neuUrl` und `neuLabel` (Standard „Neu“) an `DataTable.vue` setzen den „Neu“-Button (`btn btn-create`, wie `kit::button-create`) rechtsbündig in die Kopfzelle der Aktionsspalte; Slot `#kopf-aktionen` für eigenen Inhalt (geht vor `neuUrl`). Ohne Aktionsspalte bekommt die Tabelle dafür eine leere letzte Spalte (`buildColumnDefs(…, leereSpalte)`). Ohne Props und Slot bleibt die Kopfzeile wie in 1.18.0 (#4191).
+
 ## 1.18.0 – 2026-12-12
 ### E-Mail-Schutz
 - Neu: Modus `sichtbar` für `<x-kit::mail-schutz modus="sichtbar" />` und `MailSchutz::html($html, 'sichtbar')`: Die Adresse steht als numerische HTML-Entities im HTML und ist ohne JavaScript lesbar (Impressum, § 5 DDG); das Skript macht nur den `mailto:`-Link. Kein Fallback-Link, `text` wird ignoriert. `MailSchutz::entities($adresse)` liefert die Kodierung allein. Ohne `modus` bleibt alles wie in 1.17.0 (#3252).

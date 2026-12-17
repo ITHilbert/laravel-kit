@@ -12,16 +12,18 @@
                         {{ col.label }}
                     </th>
                     <th
-                        v-if="hasActions"
+                        v-if="hasActions || aktionsSpalte || leereSpalte"
                         class="px-4 py-3 border-b border-gray-200 font-semibold whitespace-nowrap text-right"
                     >
-                        {{ actionsLabel }}
-                    </th>
-                    <th
-                        v-if="aktionsSpalte"
-                        class="px-4 py-3 border-b border-gray-200 font-semibold whitespace-nowrap text-right"
-                    >
-                        {{ actionsLabel }}
+                        <template v-if="!slots['kopf-aktionen'] && !neuUrl">{{ actionsLabel }}</template>
+                        <slot v-else-if="slots['kopf-aktionen']" name="kopf-aktionen" />
+                        <a v-else :href="neuUrl" class="btn btn-create normal-case tracking-normal" :title="neuLabel">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            {{ neuLabel }}
+                        </a>
                     </th>
                 </tr>
                 <!-- Zeile 2: Filter-Zeile -->
@@ -39,8 +41,7 @@
                             @input="onFilterInput($event, col.key)"
                         />
                     </th>
-                    <th v-if="hasActions" class="px-2 py-2 border-b border-gray-200"></th>
-                    <th v-if="aktionsSpalte" class="px-2 py-2 border-b border-gray-200"></th>
+                    <th v-if="hasActions || aktionsSpalte || leereSpalte" class="px-2 py-2 border-b border-gray-200"></th>
                 </tr>
             </thead>
             <tbody :class="{ 'cursor-pointer': zeilenLink }" @click="onZeilenKlick">
@@ -135,6 +136,13 @@ export interface DataTableProps {
     aktionsSpalte?: string;
     /** URL-Vorlage mit `:id`, z. B. "/users/:id/edit". Ein Klick auf eine Zeile öffnet die URL. */
     zeilenLink?: string;
+    /**
+     * URL zum Anlegen eines Datensatzes. Setzt einen „Neu“-Button (wie kit::button-create) in den Kopf
+     * der Aktionsspalte; gibt es keine Aktionsspalte, bekommt die Tabelle dafür eine leere letzte Spalte.
+     */
+    neuUrl?: string;
+    /** Beschriftung des „Neu“-Buttons. Default: "Neu" */
+    neuLabel?: string;
 }
 
 // ─── Props & Emits ────────────────────────────────────────────────────────────
@@ -143,6 +151,7 @@ const props = withDefaults(defineProps<DataTableProps>(), {
     actions: () => ['show', 'edit', 'delete'],
     actionsLabel: 'Aktionen',
     pageLength: 25,
+    neuLabel: 'Neu',
 });
 
 /**
@@ -174,6 +183,8 @@ const emit = defineEmits<{
  */
 const slots = defineSlots<{
     actions?(props: { row: Record<string, unknown> }): unknown;
+    /** Inhalt der Kopfzelle der Aktionsspalte (z. B. eigener „Neu“-Button); geht vor `neuUrl`. */
+    'kopf-aktionen'?(props: Record<string, never>): unknown;
 }>();
 
 // ─── Template-Refs & State ────────────────────────────────────────────────────
@@ -194,6 +205,11 @@ const hasActions = computed<boolean>(() => {
     }
     return (props.actions && props.actions.length > 0) || !!slots.actions;
 });
+
+/** Eigene leere letzte Spalte nur für den Kopf-Button, wenn es keine Aktionsspalte gibt. */
+const leereSpalte = computed<boolean>(() =>
+    !hasActions.value && !props.aktionsSpalte && (!!props.neuUrl || !!slots['kopf-aktionen']),
+);
 
 const hasShowAction = computed(() => props.actions?.includes('show'));
 const hasEditAction = computed(() => props.actions?.includes('edit'));
@@ -368,6 +384,7 @@ function initDataTable(): void {
         ajaxUrl:          props.ajaxUrl,
         rows:             props.rows,
         aktionsSpalte:    props.aktionsSpalte,
+        leereSpalte:      leereSpalte.value,
     }, defaultLanguage);
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
