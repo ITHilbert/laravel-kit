@@ -1,6 +1,7 @@
 {{-- Vorlage: vue/tailwind/buttons/button-delete.vue --}}
 {{-- value: ID des Datensatzes, wird als data-kit-delete für den Lösch-Dialog (js/loeschen.js) ausgegeben. kanal: optional, als data-kit-delete-kanal (nur der Dialog desselben Kanals öffnet). --}}
 @props(['route' => '#', 'type' => 'button', 'tooltip' => 'Löschen', 'value' => null, 'kanal' => null])
+@php($kanal = \ITHilbert\LaravelKit\Kit\LoeschKanal::pruefen($kanal))
 @if ($type === 'link')
 <a {{ $attributes->merge(['href' => $route, 'class' => 'btn btn-delete', 'title' => $tooltip]) }}>
     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
