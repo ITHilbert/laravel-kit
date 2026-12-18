@@ -103,4 +103,25 @@ describe('dialog-delete mit Kanal', () => {
     expect(verfahrenForm.f.getAttribute('action')).toBe('/verfahren/3')
     expect(belegForm.submit).not.toHaveBeenCalled()
   })
+
+  // AK9 (#4354)
+  test('alter Öffnungsweg (deleteID) sendet nur bei der Insel ohne Kanal', async () => {
+    const { verfahrenForm, belegForm } = seite()
+    await flushPromises()
+    ;(globalThis as Record<string, unknown>).deleteID = '9'
+    try {
+      document.getElementById('myModalDelete-beleg')!.classList.remove('hidden')
+      document.getElementById('DialogDeleteButton2-beleg')!.click()
+      await flushPromises()
+      expect(belegForm.submit).not.toHaveBeenCalled()
+
+      document.getElementById('myModalDelete')!.classList.remove('hidden')
+      document.getElementById('DialogDeleteButton2')!.click()
+      await flushPromises()
+      expect(verfahrenForm.submit).toHaveBeenCalledTimes(1) // Gegenprobe: der alte Weg wirkt
+      expect(verfahrenForm.f.getAttribute('action')).toBe('/verfahren/9')
+    } finally {
+      delete (globalThis as Record<string, unknown>).deleteID
+    }
+  })
 })

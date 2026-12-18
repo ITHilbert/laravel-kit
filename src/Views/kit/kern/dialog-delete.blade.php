@@ -2,6 +2,7 @@
 {{-- route: Lösch-Route, deren letztes Pfadsegment durch die ID des Datensatzes ersetzt wird (z. B. /kunden/0). --}}
 {{-- kanal: optional; mehrere Dialoge je Seite, der Dialog öffnet nur bei button-delete mit demselben Kanal. --}}
 @props(['titel' => null, 'body' => null, 'route', 'kanal' => null])
+@php($kanal = \ITHilbert\LaravelKit\Kit\LoeschKanal::pruefen($kanal))
 @php($titel ??= __('laravelkit::dialog.titel'))
 @php($body ??= __('laravelkit::dialog.body'))
 @php($titelId = 'kit-dialog-delete-titel'.(filled($kanal) ? '-'.$kanal : ''))

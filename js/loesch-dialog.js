@@ -54,7 +54,7 @@ function binde(wurzel) {
     const dialog = erzeugeLoeschDialog({
         route: () => wurzel.getAttribute('data-route'),
         overlay: hiddenAdapter(wurzel),
-        formular: () => globalThis.document.querySelector(`[id="${formularId}"]`),
+        formular: () => globalThis.document.querySelector(`#${formularId}`), // kanal ist serverseitig auf [A-Za-z0-9_-] geprüft (#4354)
         globalThis: null,
     });
 

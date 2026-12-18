@@ -9,7 +9,7 @@ Herkunft: #4350 (Anlass app-kanzlei #4291); ergänzt [Lösch-Dialog (Blade)](loe
 Arbeitsdateien: [`.project/auftraege/loesch-dialog-kanal/`](../../auftraege/loesch-dialog-kanal/)
 
 ## Regeln
-- `kanal` ist ein kurzer Name aus Buchstaben, Ziffern, `-` und `_` (z. B. `beleg`). Er wird escaped ausgegeben.
+- `kanal` ist ein kurzer Name aus Buchstaben, Ziffern, `-` und `_` (z. B. `beleg`). Ein anderer Wert ist ein Programmierfehler: `button-delete` und `dialog-delete` werfen `InvalidArgumentException` (#4354), statt den Kanal still zu ignorieren (sonst öffnete wieder der Dialog ohne Kanal).
 - Ein Dialog mit Kanal `X` öffnet nur bei Knöpfen mit Kanal `X`. Ein Dialog ohne Kanal öffnet nur bei Knöpfen ohne Kanal.
 - IDs mit Kanal `X`: Formular `formDelete-X`, Vue-Overlay `myModalDelete-X`, Vue-Buttons `DialogDeleteButton1-X`/`DialogDeleteButton2-X`, Kern-Titel `kit-dialog-delete-titel-X`. Ohne Kanal bleiben `formDelete`, `myModalDelete`, `DialogDeleteButton1/2`, `kit-dialog-delete-titel`.
 - `kit:delete` trägt `kanal` im `detail` nur, wenn der Knopf einen Kanal hat; ohne Kanal bleibt `detail` `{ id }` wie bisher (AK6). `onLoeschen()` liefert immer `{ id, kanal }`, ohne Kanal `null`.
@@ -24,9 +24,12 @@ Arbeitsdateien: [`.project/auftraege/loesch-dialog-kanal/`](../../auftraege/loes
 - **AK6** Gegeben kein `kanal`, Wenn gerendert bzw. geklickt wird, Dann bleiben Markup, IDs, `data-props` und Verhalten wie bisher: die bestehenden Tests `tests/Feature/KitComponents/DialogDeleteTest.php`, `DialogDeleteSelektorenTest.php`, `DialogDeleteSpracheTest.php`, `tests/Unit/HButtonDeleteTest.php`, `tests/js/loeschen.test.mjs`, `tests/js/loeschDialog.test.mjs`, `tests/js/loeschDialogFokus.test.mjs` sind unverändert grün.
 - **AK7** Gegeben README und CHANGELOG, Wenn gelesen, Dann beschreibt die README im Abschnitt „Lösch-Button und Lösch-Dialog“ die Prop `kanal` mit Beispiel für zwei Dialoge, und der CHANGELOG hat einen Abschnitt `1.20.0` mit dieser Änderung (#4350).
 
+- **AK8** (#4354) Gegeben `kanal` mit einem Zeichen außerhalb von Buchstaben, Ziffern, `-`, `_` (z. B. `a"b`, `a b`, `ä`), Wenn `button-delete` oder `dialog-delete` gerendert wird (Themes `kern`, `bootstrap5`, `tailwind`), Dann bricht das Rendern mit einer Ausnahme ab, deren Meldung `kanal` nennt; ein leerer `kanal` gilt als „kein Kanal“.
+- **AK9** (#4354) Gegeben die Vue-Insel `dialog-delete` mit `kanal: "beleg"` und eine globale `deleteID`, Wenn das Overlay über den alten Weg (Klasse `hidden` entfernen) geöffnet und „Löschen“ geklickt wird, Dann wird kein Formular gesendet; die Insel ohne Kanal sendet auf demselben Weg `#formDelete` mit der Route aus `deleteID`.
+
 ## Nicht-Ziele
 - Vue-Dialoge der Themes `bootstrap4`/`bootstrap5` unter `vue/bootstrap*/dialog/delete.vue` (jQuery, nutzen `kit:delete` nicht).
 - Vue-Komponente `vue/*/buttons/button-delete.vue` (gibt kein `data-kit-delete` aus).
 
 ## Offene Punkte
-- keine
+- Review-Fund „kann“ (#4354): Die Vue-Insel setzt die Kanal-IDs in `onMounted`; eine `:id`-Bindung scheitert am bestehenden Quelltext-Test (`id="myModalDelete"` wörtlich im Template). Bleibt bewusst so.

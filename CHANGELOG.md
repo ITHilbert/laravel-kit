@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.1 – 2026-12-19
+### Lösch-Button und Lösch-Dialog
+- `kanal` an `<x-kit::button-delete>` und `<x-kit::dialog-delete>` erlaubt nur Buchstaben, Ziffern, `-` und `_`; ein anderer Wert wirft `InvalidArgumentException` (`ITHilbert\LaravelKit\Kit\LoeschKanal`), statt dass der Dialog sein Formular nicht findet. Leerer `kanal` = kein Kanal. Test für den alten Öffnungsweg (`deleteID`) nur ohne Kanal ergänzt (#4354).
+
 ## 1.20.0 – 2026-12-19
 ### Lösch-Button und Lösch-Dialog
 - Neu: optionale Prop `kanal` an `<x-kit::button-delete>` und `<x-kit::dialog-delete>` für mehrere Lösch-Dialoge je Seite. Der Button gibt `data-kit-delete-kanal` aus, `kit:delete` meldet dann `{ id, kanal }`, `onLoeschen()` liefert immer `{ id, kanal }` (ohne Kanal `null`). Ein Dialog mit Kanal öffnet nur bei Buttons desselben Kanals, einer ohne Kanal nur bei Buttons ohne Kanal. Eigene IDs je Kanal: `formDelete-<kanal>`, `myModalDelete-<kanal>`, `DialogDeleteButton1-<kanal>`/`DialogDeleteButton2-<kanal>` (Vue-Insel `tailwind`, `kanal` in `data-props`), `kit-dialog-delete-titel-<kanal>` und `data-kanal` (Theme `kern`). Der alte Öffnungsweg (`deleteID`, `#myModalDelete`) gilt nur für den Dialog ohne Kanal. Ohne `kanal` bleiben Markup, IDs, `data-props` und Verhalten wie in 1.19.0 (#4350).
