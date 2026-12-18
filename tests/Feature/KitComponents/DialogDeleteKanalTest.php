@@ -138,4 +138,41 @@ final class DialogDeleteKanalTest extends TestCase
         $this->assertStringContainsString('#4350', $neu);
         $this->assertStringContainsString('kanal', $neu);
     }
+
+    public static function ungueltigeKanaele(): array
+    {
+        $faelle = [];
+        foreach (['kern', 'bootstrap5', 'tailwind'] as $theme) {
+            foreach (['anfuehrung' => 'a&quot;b', 'leerzeichen' => 'a b', 'umlaut' => 'ä'] as $name => $kanal) {
+                $faelle["$theme $name button"] = [$theme, '<x-kit::button-delete value="7" kanal="'.$kanal.'" />'];
+                $faelle["$theme $name dialog"] = [$theme, '<x-kit::dialog-delete kanal="'.$kanal.'" route="/b/0" />'];
+            }
+        }
+
+        return $faelle;
+    }
+
+    // AK8 (#4354)
+    #[DataProvider('ungueltigeKanaele')]
+    public function test_ak8_ungueltiger_kanal_bricht_das_rendern_ab(string $theme, string $blade): void
+    {
+        try {
+            $this->mitTheme($theme, $blade);
+        } catch (\Throwable $e) {
+            $this->assertStringContainsString('kanal', $e->getMessage());
+
+            return;
+        }
+        $this->fail('Ungültiger kanal wurde ohne Ausnahme gerendert: '.$blade);
+    }
+
+    // AK8 (#4354): leerer kanal gilt als kein Kanal
+    #[DataProvider('alleThemes')]
+    public function test_ak8_leerer_kanal_ist_kein_kanal(string $theme): void
+    {
+        $html = $this->mitTheme($theme, '<x-kit::button-delete value="7" kanal="" /><x-kit::dialog-delete kanal="" route="/b/0" />');
+
+        $this->sieHatNicht($html, '//*[@data-kit-delete-kanal]');
+        $this->sieHat($html, '//form[@id="formDelete"]');
+    }
 }
