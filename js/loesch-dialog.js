@@ -1,7 +1,7 @@
 // Blade-Lösch-Dialog (Theme kern, <x-kit::dialog-delete>): verdrahtet das Markup mit der Zustandslogik aus loeschen.js.
 // Offen/zu steht am Attribut `hidden` der Wurzel [data-kit-delete-dialog]; erzeugeLoeschDialog() schaltet die Klasse
 // `hidden` am übergebenen Overlay, deshalb bekommt es hier einen Adapter auf das Attribut.
-import { erzeugeLoeschDialog, initLoeschen, onLoeschen } from './loeschen.js';
+import { erzeugeLoeschDialog, initLoeschen, kanalPasst, onLoeschen } from './loeschen.js';
 
 const gebunden = new WeakSet();
 const ausloeserBeobachtet = new WeakSet();
@@ -47,14 +47,19 @@ function binde(wurzel) {
     if (gebunden.has(wurzel)) return;
     gebunden.add(wurzel);
 
+    // Optionaler Kanal (data-kanal): eigener Formular-Name #formDelete-<kanal>, öffnet nur bei gleichem Kanal.
+    const kanal = wurzel.getAttribute('data-kanal') || null;
+    const formularId = kanal ? `formDelete-${kanal}` : 'formDelete';
+
     const dialog = erzeugeLoeschDialog({
         route: () => wurzel.getAttribute('data-route'),
         overlay: hiddenAdapter(wurzel),
-        formular: () => globalThis.document.querySelector('#formDelete'),
+        formular: () => globalThis.document.querySelector(`[id="${formularId}"]`),
         globalThis: null,
     });
 
-    onLoeschen(({ id }) => {
+    onLoeschen(({ id, kanal: ereignisKanal }) => {
+        if (!kanalPasst(kanal, ereignisKanal)) return;
         // Leere oder fehlende ID (AK13): Dialog bleibt zu, es wird nichts gesendet.
         if (id === null || id === undefined || String(id).trim() === '') return;
         dialog.oeffnenPerEreignis(id);

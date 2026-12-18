@@ -12,6 +12,7 @@ Arbeitsdateien: [`.project/auftraege/loesch-dialog-kanal/`](../../auftraege/loes
 - `kanal` ist ein kurzer Name aus Buchstaben, Ziffern, `-` und `_` (z. B. `beleg`). Er wird escaped ausgegeben.
 - Ein Dialog mit Kanal `X` öffnet nur bei Knöpfen mit Kanal `X`. Ein Dialog ohne Kanal öffnet nur bei Knöpfen ohne Kanal.
 - IDs mit Kanal `X`: Formular `formDelete-X`, Vue-Overlay `myModalDelete-X`, Vue-Buttons `DialogDeleteButton1-X`/`DialogDeleteButton2-X`, Kern-Titel `kit-dialog-delete-titel-X`. Ohne Kanal bleiben `formDelete`, `myModalDelete`, `DialogDeleteButton1/2`, `kit-dialog-delete-titel`.
+- `kit:delete` trägt `kanal` im `detail` nur, wenn der Knopf einen Kanal hat; ohne Kanal bleibt `detail` `{ id }` wie bisher (AK6). `onLoeschen()` liefert immer `{ id, kanal }`, ohne Kanal `null`.
 - Der bisherige Öffnungsweg (globale `deleteID`, `#myModalDelete`) gilt nur für den Dialog ohne Kanal.
 
 ## Akzeptanzkriterien

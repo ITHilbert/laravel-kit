@@ -1,4 +1,4 @@
-{{-- Kern-Theme: gemeinsamer Aufbau der Symbol-Buttons. Erwartet $variante, $typ, $route, $tooltip, optional $loeschId; $attributes und $slot kommen vom Baustein. --}}
+{{-- Kern-Theme: gemeinsamer Aufbau der Symbol-Buttons. Erwartet $variante, $typ, $route, $tooltip, optional $loeschId und $loeschKanal; $attributes und $slot kommen vom Baustein. --}}
 @php
     $icon = match ($variante) {
         'back' => '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>',
@@ -15,5 +15,5 @@
 @if ($typ === 'link')
 <a {{ $attributes->merge(['href' => $route, 'title' => $tooltip, 'data-variant' => $variante])->class(['kit-button']) }}>{!! $symbol !!} {{ $slot }}</a>
 @else
-<button {{ $attributes->merge(['type' => $typ, 'title' => $tooltip, 'data-variant' => $variante, 'data-kit-delete' => $loeschId ?? null])->class(['kit-button']) }}>{!! $symbol !!} {{ $slot }}</button>
+<button {{ $attributes->merge(['type' => $typ, 'title' => $tooltip, 'data-variant' => $variante, 'data-kit-delete' => $loeschId ?? null, 'data-kit-delete-kanal' => filled($loeschKanal ?? null) ? $loeschKanal : null])->class(['kit-button']) }}>{!! $symbol !!} {{ $slot }}</button>
 @endif

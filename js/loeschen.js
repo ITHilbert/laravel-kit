@@ -10,14 +10,24 @@ export function initLoeschen(root = document) {
         const knopf = e.target?.closest?.('[data-kit-delete]');
         if (!knopf || !root.contains(knopf)) return;
         const ziel = globalThis.document;
-        ziel.dispatchEvent(new CustomEvent(LOESCHEN_EREIGNIS, { bubbles: true, detail: { id: String(knopf.getAttribute('data-kit-delete')) } }));
+        // kanal nur im detail, wenn der Knopf einen hat; so bleibt das Ereignis ohne Kanal wie bisher ({ id }).
+        const kanal = knopf.getAttribute('data-kit-delete-kanal');
+        const detail = { id: String(knopf.getAttribute('data-kit-delete')) };
+        if (kanal) detail.kanal = kanal;
+        ziel.dispatchEvent(new CustomEvent(LOESCHEN_EREIGNIS, { bubbles: true, detail }));
     });
 }
 
+// kanal: optionaler Name aus data-kit-delete-kanal (mehrere Dialoge je Seite); ohne Attribut null.
 export function onLoeschen(callback, ziel = document) {
-    const fn = (e) => callback({ id: e.detail.id });
+    const fn = (e) => callback({ id: e.detail.id, kanal: e.detail.kanal || null });
     ziel.addEventListener(LOESCHEN_EREIGNIS, fn);
     return () => ziel.removeEventListener(LOESCHEN_EREIGNIS, fn);
+}
+
+// Gehört das Ereignis zu diesem Dialog? Dialog mit Kanal X nur bei Kanal X, Dialog ohne Kanal nur bei Kanal null.
+export function kanalPasst(dialogKanal, ereignisKanal) {
+    return (dialogKanal || null) === (ereignisKanal || null);
 }
 
 // Ersetzt das letzte Pfadsegment der Route durch die (kodierte) ID; Query und Fragment bleiben.

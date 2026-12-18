@@ -366,7 +366,7 @@ import { initLoeschen } from '../../vendor/ithilbert/laravel-kit/js/loeschen.js'
 initLoeschen();
 ```
 
-Den Dialog bindet die Insel `dialog-delete` (Theme `tailwind`) über `data-vue` und `data-props` ein. Die Props sind `titel`, `body` und `route`. Die Route endet auf ein Pfadsegment, das der Dialog durch die ID des Datensatzes ersetzt. Ein Dialog pro Seite genügt für alle `button-delete`-Buttons der Seite:
+Den Dialog bindet die Insel `dialog-delete` (Theme `tailwind`) über `data-vue` und `data-props` ein. Die Props sind `titel`, `body` und `route`. Die Route endet auf ein Pfadsegment, das der Dialog durch die ID des Datensatzes ersetzt. Ein Dialog pro Seite genügt für alle `button-delete`-Buttons der Seite (mehrere Dialoge: siehe `kanal` unten):
 
 ```blade
 <div data-vue="dialog-delete" data-props="{{ json_encode([
@@ -384,10 +384,20 @@ Die Zustandslogik des Dialogs steht in `erzeugeLoeschDialog()` aus `js/loeschen.
 
 Die Insel wird mit dem Mount-Helfer gemountet (siehe unten).
 
-**Blade-Component `<x-kit::dialog-delete>`:** Statt Insel und eigenem Formular bindet das Projekt eine Component ein. Die Props sind `titel` (Standard „Löschen“), `body` (Standard „Diesen Eintrag wirklich löschen?“) und `route` (Pflicht, endet auf ein Pfadsegment, das durch die ID ersetzt wird). Alle Werte werden escaped ausgegeben. Das Formular `#formDelete` (CSRF, `DELETE`) kommt aus der Component, das Projekt legt kein eigenes an. Ein Dialog pro Seite:
+**Blade-Component `<x-kit::dialog-delete>`:** Statt Insel und eigenem Formular bindet das Projekt eine Component ein. Die Props sind `titel` (Standard „Löschen“), `body` (Standard „Diesen Eintrag wirklich löschen?“) und `route` (Pflicht, endet auf ein Pfadsegment, das durch die ID ersetzt wird). Alle Werte werden escaped ausgegeben. Das Formular `#formDelete` (CSRF, `DELETE`) kommt aus der Component, das Projekt legt kein eigenes an. Ohne `kanal` ein Dialog pro Seite:
 
 ```blade
 <x-kit::dialog-delete titel="Kunde löschen" body="Den Kunden wirklich löschen?" :route="route('kunden.destroy', 0)" />
+```
+
+**Mehrere Dialoge je Seite (`kanal`):** Braucht eine Seite zwei Lösch-Ziele (z. B. Verfahren und Beleg), bekommen `button-delete` und `dialog-delete` die optionale Prop `kanal` (kurzer Name aus Buchstaben, Ziffern, `-` und `_`). Ein Klick öffnet dann nur den Dialog desselben Kanals; ein Dialog ohne Kanal öffnet nur bei Buttons ohne Kanal. Der Button gibt den Kanal als `data-kit-delete-kanal` aus, `onLoeschen()` liefert `{ id, kanal }` (ohne Kanal `kanal: null`). Mit Kanal `beleg` heißen die IDs `formDelete-beleg`, `myModalDelete-beleg`, `DialogDeleteButton1-beleg`/`DialogDeleteButton2-beleg` (Vue-Insel, `kanal` steht in `data-props`) bzw. `kit-dialog-delete-titel-beleg` (Theme `kern`, Wurzel mit `data-kanal="beleg"`). Der bisherige Öffnungsweg (globale `deleteID`, `#myModalDelete`) gilt nur für den Dialog ohne Kanal. Ohne `kanal` bleibt alles wie bisher.
+
+```blade
+<x-kit::dialog-delete :route="route('verfahren.destroy', 0)" />
+<x-kit::dialog-delete kanal="beleg" titel="Beleg löschen" :route="route('belege.destroy', 0)" />
+
+<x-kit::button-delete value="{{ $verfahren->id }}" />
+<x-kit::button-delete value="{{ $beleg->id }}" kanal="beleg" />
 ```
 
 **Sprache:** Fehlen `titel` und `body`, kommen die Texte (und die Buttons „Abbrechen“/„Löschen“ im Theme `kern`) aus den Sprachdateien `laravelkit::dialog.*` (`titel`, `body`, `abbrechen`, `loeschen`; `de` und `en`, nach `app()->getLocale()`). Überschreiben per Props oder durch eigene Dateien unter `lang/vendor/laravelkit/<sprache>/dialog.php`. Die Vue-Themes bekommen die aufgelösten Texte in `data-props`.
