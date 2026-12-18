@@ -35,6 +35,7 @@
             <div class="dialog-footer">
                 <button
                     id="DialogDeleteButton1"
+                    ref="knopfAbbrechen"
                     type="button"
                     class="dialog-btn-cancel"
                     @click="close"
@@ -43,6 +44,7 @@
                 </button>
                 <button
                     id="DialogDeleteButton2"
+                    ref="knopfLoeschen"
                     type="button"
                     class="dialog-btn-confirm"
                     @click="confirm"
@@ -56,7 +58,7 @@
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
-import { erzeugeLoeschDialog, onLoeschen } from '../../../js/loeschen.js';
+import { erzeugeLoeschDialog, kanalPasst, onLoeschen } from '../../../js/loeschen.js';
 
 const props = withDefaults(defineProps<{
     titel?: string;
@@ -64,12 +66,14 @@ const props = withDefaults(defineProps<{
     btn1text?: string;
     btn2text?: string;
     route?: string;
+    kanal?: string;
 }>(), {
     titel: 'Löschen',
     body: 'Wollen Sie den Datensatz wirklich löschen?',
     btn1text: 'Abbruch',
     btn2text: 'Löschen',
-    route: ''
+    route: '',
+    kanal: ''
 });
 
 defineOptions({ inheritAttrs: false });
@@ -77,6 +81,19 @@ defineOptions({ inheritAttrs: false });
 // Konstant: Vue schreibt die Klasse nie neu, so bleibt classList.remove('hidden') von außen wirksam.
 const anfangsVersteckt = true;
 const modal = ref<HTMLElement | null>(null);
+const knopfAbbrechen = ref<HTMLElement | null>(null);
+const knopfLoeschen = ref<HTMLElement | null>(null);
+
+// Mit Kanal (mehrere Dialoge je Seite) bekommen Overlay, Buttons und Formular den Zusatz -<kanal>.
+// Die IDs im Template bleiben statisch (ohne Kanal wie bisher) und werden beim Mounten ergänzt.
+const mitKanal = (id: string) => (props.kanal ? `${id}-${props.kanal}` : id);
+
+function setzeKanalIds() {
+    if (!props.kanal) return;
+    if (modal.value) modal.value.id = mitKanal('myModalDelete');
+    if (knopfAbbrechen.value) knopfAbbrechen.value.id = mitKanal('DialogDeleteButton1');
+    if (knopfLoeschen.value) knopfLoeschen.value.id = mitKanal('DialogDeleteButton2');
+}
 
 // Zustand (welche Route gilt, offen/zu) liegt in js/loeschen.js; die Komponente verdrahtet nur.
 let dialog: ReturnType<typeof erzeugeLoeschDialog> | null = null;
@@ -97,15 +114,19 @@ function handleKeydown(e: KeyboardEvent) {
 }
 
 onMounted(() => {
+    setzeKanalIds();
     dialog = erzeugeLoeschDialog({
         route: () => props.route,
         overlay: modal.value,
-        formular: () => document.getElementById('formDelete') as HTMLFormElement | null,
-        globalThis,
+        formular: () => document.getElementById(mitKanal('formDelete')) as HTMLFormElement | null,
+        // Der alte Öffnungsweg (globale ID) gilt nur für den Dialog ohne Kanal.
+        globalThis: props.kanal ? null : globalThis,
     });
     document.addEventListener('keydown', handleKeydown);
     // Ein Klick auf button-delete (data-kit-delete) meldet die ID über das Kit-Ereignis.
-    abmelden = onLoeschen(({ id }) => dialog?.oeffnenPerEreignis(id));
+    abmelden = onLoeschen(({ id, kanal }) => {
+        if (kanalPasst(props.kanal, kanal)) dialog?.oeffnenPerEreignis(id);
+    });
 });
 
 onUnmounted(() => {
